@@ -1,0 +1,11 @@
+export const MIN_R = 100;
+export const MAX_R = 400;
+export const FOV = 800;
+export const SCROLL_DEG = 600;
+export const LONG_PRESS_MS = 250;
+export const MOVE_TOLERANCE = 6;
+export const CLUSTER_SPREAD = 0.35;
+export const STIFFNESS_BASE = 0.04;
+export const STIFFNESS_STEP = 0.012;
+export const DAMPING = 0.8;
+export const GLOW_LERP = 0.08;

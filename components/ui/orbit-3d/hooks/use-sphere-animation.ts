@@ -1,0 +1,184 @@
+import { useEffect, useRef } from "react";
+import type { Point, Vec3, SpringState, DragState, ProjectedPoint } from "../types";
+import { rotateY, project } from "../utils/geometry";
+import { getFrontCategory } from "../utils/category";
+import {
+  CLUSTER_SPREAD,
+  STIFFNESS_BASE,
+  STIFFNESS_STEP,
+  DAMPING,
+  GLOW_LERP,
+} from "../constants";
+
+interface AnimationRefs {
+  itemRefs: React.RefObject<(HTMLDivElement | null)[]>;
+  glowRef: React.RefObject<HTMLDivElement | null>;
+  tooltipRef: React.RefObject<HTMLDivElement | null>;
+  thetaRef: React.RefObject<number>;
+  centerRef: React.RefObject<Point>;
+  glowPosRef: React.RefObject<Point>;
+  pointerRef: React.RefObject<Point>;
+  dragRef: React.RefObject<DragState>;
+  hoverRef: React.RefObject<number>;
+  prevCatRef: React.RefObject<number>;
+  callbackRef: React.RefObject<(index: number) => void>;
+  radiusRef: React.RefObject<number>;
+  basePosRef: React.RefObject<Vec3[]>;
+}
+
+export function useSphereAnimation(refs: AnimationRefs, itemCount: number) {
+  const springRef = useRef<SpringState>({
+    x: [],
+    y: [],
+    vx: [],
+    vy: [],
+  });
+
+  useEffect(() => {
+    const s = springRef.current;
+    const radius = refs.radiusRef.current;
+    const base = refs.basePosRef.current;
+    const center = refs.centerRef.current;
+
+    if (base.length === itemCount && radius > 0) {
+      const rotated = rotateY(base, refs.thetaRef.current);
+      const projected = rotated.map(([x, y, z]) => project(x, y, z, radius));
+
+      s.x = projected.map(p => center.x + p.sx);
+      s.y = projected.map(p => center.y + p.sy);
+      s.vx = new Array(itemCount).fill(0);
+      s.vy = new Array(itemCount).fill(0);
+    } else {
+      s.x = new Array(itemCount).fill(0);
+      s.y = new Array(itemCount).fill(0);
+      s.vx = new Array(itemCount).fill(0);
+      s.vy = new Array(itemCount).fill(0);
+    }
+
+    let raf = 0;
+
+    const frame = () => {
+      const radius = refs.radiusRef.current;
+      const base = refs.basePosRef.current;
+
+      if (base.length === itemCount) {
+        const rotated = rotateY(base, refs.thetaRef.current);
+        const projected = rotated.map(([x, y, z]) => project(x, y, z, radius));
+        const order = rotated.map((_, i) => i).sort((a, b) => rotated[a][2] - rotated[b][2]);
+        const rank = new Array<number>(itemCount);
+        order.forEach((idx, r) => {
+          rank[idx] = r;
+        });
+
+        const drag = refs.dragRef.current;
+        const dragging = drag.active && drag.index >= 0;
+        const pivot = dragging ? projected[drag.index] : null;
+        const pointer = refs.pointerRef.current;
+        const center = refs.centerRef.current;
+
+        for (let i = 0; i < itemCount; i++) {
+          const target = calculateTarget(i, dragging, pivot, projected[i], pointer, center);
+          updateSpring(i, target, s);
+          updateElement(i, refs.itemRefs.current, projected[i], s, rank);
+        }
+
+        updateGlow(refs.glowRef.current, refs.glowPosRef.current, center);
+        updateTooltip(refs.tooltipRef.current, refs.hoverRef.current, s, dragging);
+        updateCategory(rotated, refs.hoverRef.current, refs.prevCatRef, refs.callbackRef);
+      }
+
+      raf = requestAnimationFrame(frame);
+    };
+
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [refs, itemCount]);
+
+  return springRef;
+}
+
+function calculateTarget(
+  index: number,
+  dragging: boolean,
+  pivot: ProjectedPoint | null,
+  projected: ProjectedPoint,
+  pointer: Point,
+  center: Point
+): Point {
+  if (dragging && pivot) {
+    return {
+      x: pointer.x + (projected.sx - pivot.sx) * CLUSTER_SPREAD,
+      y: pointer.y + (projected.sy - pivot.sy) * CLUSTER_SPREAD,
+    };
+  }
+  return {
+    x: center.x + projected.sx,
+    y: center.y + projected.sy,
+  };
+}
+
+function updateSpring(index: number, target: Point, spring: SpringState) {
+  const k = STIFFNESS_BASE + (index % 5) * STIFFNESS_STEP;
+  spring.vx[index] = (spring.vx[index] + (target.x - spring.x[index]) * k) * DAMPING;
+  spring.vy[index] = (spring.vy[index] + (target.y - spring.y[index]) * k) * DAMPING;
+  spring.x[index] += spring.vx[index];
+  spring.y[index] += spring.vy[index];
+}
+
+function updateElement(
+  index: number,
+  refs: (HTMLDivElement | null)[],
+  projected: ProjectedPoint,
+  spring: SpringState,
+  rank: number[]
+) {
+  const el = refs[index];
+  if (!el) return;
+
+  el.style.transform = `translate(calc(-50% + ${spring.x[index]}px), calc(-50% + ${spring.y[index]}px)) scale(${projected.scale})`;
+  el.style.opacity = projected.opacity.toFixed(3);
+  el.style.zIndex = String(rank[index]);
+}
+
+function updateGlow(
+  glowEl: HTMLDivElement | null,
+  glowPos: Point,
+  center: Point
+) {
+  glowPos.x += (center.x - glowPos.x) * GLOW_LERP;
+  glowPos.y += (center.y - glowPos.y) * GLOW_LERP;
+  if (glowEl) {
+    glowEl.style.transform = `translate(${glowPos.x}px, ${glowPos.y}px)`;
+  }
+}
+
+function updateTooltip(
+  tooltipEl: HTMLDivElement | null,
+  hoverIndex: number,
+  spring: SpringState,
+  dragging: boolean
+) {
+  if (!tooltipEl) return;
+
+  if (hoverIndex >= 0 && !dragging) {
+    tooltipEl.style.opacity = "1";
+    tooltipEl.style.transform = `translate(calc(-50% + ${spring.x[hoverIndex]}px), calc(-50% + ${spring.y[hoverIndex] - 56}px))`;
+  } else {
+    tooltipEl.style.opacity = "0";
+  }
+}
+
+function updateCategory(
+  rotated: Vec3[],
+  hoverIndex: number,
+  prevCatRef: React.MutableRefObject<number>,
+  callbackRef: React.MutableRefObject<(index: number) => void>
+) {
+  if (hoverIndex < 0) {
+    const front = getFrontCategory(rotated);
+    if (front !== prevCatRef.current) {
+      prevCatRef.current = front;
+      callbackRef.current(front);
+    }
+  }
+}
