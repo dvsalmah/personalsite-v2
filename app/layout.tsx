@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/layout/theme-provider";
-import { ThemeToggleFloating } from "@/components/ui/theme-toggle-floating";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,19 +19,17 @@ export const metadata: Metadata = {
       "Product Manager & CS student passionate about turning complex ideas into user-centered products.",
     type: "website",
     siteName: "Dealova Nabila",
-    
   },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`min-h-screen bg-background text-text antialiased ${inter.className}`}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          <ThemeToggleFloating />
-          {children}
-          <Analytics />
-        </ThemeProvider>
+    <html lang="en">
+      <body
+        className={`min-h-screen bg-background text-text antialiased ${inter.className}`}
+      >
+        {children}
+        <Analytics />
       </body>
     </html>
   );

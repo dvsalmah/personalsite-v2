@@ -139,7 +139,7 @@ export const FloatingDock = ({
             dockMouseY.set(Infinity);
           }}
           className={cn(
-            "flex items-center gap-4 p-2 rounded-2xl bg-neutral-100/80 border border-neutral-200/50 shadow-lg backdrop-blur-lg dark:bg-neutral-900/40 dark:border-white/10",
+            "flex items-center gap-4 p-2 rounded-2xl bg-white/5 border border-white/10 shadow-lg backdrop-blur-lg",
             "flex-row",
             "lg:flex-col"
           )}
@@ -201,7 +201,7 @@ function DockItem({
         onClick={item.onClick}
         style={{ width: size, height: size }}
         className={cn(
-          "relative z-10 flex items-center justify-center rounded-2xl border border-neutral-300/60 text-neutral-600 transition-colors duration-200 dark:border-white/20 dark:text-neutral-400 group-hover:text-black dark:group-hover:text-white group-hover:bg-neutral-200/50 dark:group-hover:bg-white/10"
+          "relative z-10 flex items-center justify-center rounded-2xl border border-white/20 text-neutral-400 transition-colors duration-200 hover:text-white hover:bg-white/10"
         )}
       >
         <motion.div
@@ -213,15 +213,15 @@ function DockItem({
       </motion.a>
 
       <span className={cn(
-        "pointer-events-none absolute whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-sm transition-all duration-300 dark:bg-slate-200 dark:text-slate-900",
+        "pointer-events-none absolute whitespace-nowrap rounded-lg bg-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-900 opacity-0 shadow-sm transition-all duration-300",
         "bottom-full mb-3 left-1/2 -translate-x-1/2 group-hover:-translate-y-1 group-hover:opacity-100",
         "lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:left-full lg:ml-4 lg:mb-0 lg:group-hover:translate-x-1 lg:group-hover:-translate-y-1/2"
       )}>
         {item.title}
         <div className={cn(
           "absolute border-[5px] border-transparent",
-          "top-full left-1/2 -translate-x-1/2 border-t-slate-800 dark:border-t-slate-200",
-          "lg:top-1/2 lg:-translate-y-1/2 lg:right-full lg:left-auto lg:-translate-x-0 lg:border-t-transparent lg:border-r-slate-800 dark:lg:border-r-slate-200"
+          "top-full left-1/2 -translate-x-1/2 border-t-slate-200",
+          "lg:top-1/2 lg:-translate-y-1/2 lg:right-full lg:left-auto lg:-translate-x-0 lg:border-t-transparent lg:border-r-slate-200"
         )}></div>
       </span>
     </div>
