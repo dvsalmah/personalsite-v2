@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     X,
-    Award,
     Users,
     Target,
     CheckCircle2,
@@ -14,12 +13,10 @@ import {
     CalendarMinus2,
 } from "lucide-react";
 import { ProjectCarousel } from "@/components/ui/carousel";
-import { projectDetails } from "@/lib/data/projectDetails.data";
 import { detailHeader, scaleIn, detailCard, viewportOnce } from "@/lib/animations";
-import type { PMProjectDetail, FEProjectDetail } from "@/types";
-import { cn } from "@/lib/utils";
+import type { SanityProject } from "@/types/sanity";
 
-//Shared sub-components 
+// ─── Shared sub-components ────────────────────────────────────────────────────
 
 function MetaRow({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
     return (
@@ -32,12 +29,7 @@ function MetaRow({ icon: Icon, text }: { icon: React.ElementType; text: string }
 
 function InfoCard({ children }: { children: React.ReactNode }) {
     return (
-        <motion.div
-            variants={detailCard}
-            initial="initial"
-            whileInView="whileInView"
-            viewport={viewportOnce}
-        >
+        <motion.div variants={detailCard} initial="initial" whileInView="whileInView" viewport={viewportOnce}>
             <div className="bg-surface-hover border border-slate-700 rounded-xl">
                 <div className="p-6 md:p-8">{children}</div>
             </div>
@@ -46,19 +38,12 @@ function InfoCard({ children }: { children: React.ReactNode }) {
 }
 
 function CardTitle({ children }: { children: React.ReactNode }) {
-    return (
-        <h3 className="text-xl font-bold text-text mt-6 md:mt-2 lg:mt-0 mb-4">{children}</h3>
-    );
+    return <h3 className="text-xl font-bold text-text mt-6 md:mt-2 lg:mt-0 mb-4">{children}</h3>;
 }
 
 function SideCard({ children }: { children: React.ReactNode }) {
     return (
-        <motion.div
-            variants={detailCard}
-            initial="initial"
-            whileInView="whileInView"
-            viewport={viewportOnce}
-        >
+        <motion.div variants={detailCard} initial="initial" whileInView="whileInView" viewport={viewportOnce}>
             <div className="bg-surface-hover border border-slate-700 rounded-xl">
                 <div className="p-6">{children}</div>
             </div>
@@ -79,37 +64,23 @@ function FeatureList({ items }: { items: string[] }) {
     );
 }
 
-function ProjectHeader({
-    title,
-    tagline,
-    teamSize,
-    year,
-}: {
-    title: string;
-    tagline: string;
-    teamSize: string;
-    year: string;
+function ProjectHeader({ title, tagline, teamSize, year }: {
+    title: string; tagline?: string; teamSize?: string; year?: string;
 }) {
     return (
         <motion.div variants={detailHeader} initial="initial" animate="animate">
             <h1 className="text-3xl md:text-5xl font-bold text-text mb-2">{title}</h1>
-            <p className="text-lg md:text-xl text-slate-400 mb-4">{tagline}</p>
+            {tagline && <p className="text-lg md:text-xl text-slate-400 mb-4">{tagline}</p>}
             <div className="flex flex-wrap gap-4 text-sm text-slate-400">
-                <MetaRow icon={Users} text={teamSize} />
-                <MetaRow icon={CalendarMinus2} text={year} />
+                {teamSize && <MetaRow icon={Users} text={teamSize} />}
+                {year && <MetaRow icon={CalendarMinus2} text={year} />}
             </div>
         </motion.div>
     );
 }
 
-function ExternalLinkButton({
-    href,
-    icon: Icon,
-    label,
-}: {
-    href: string;
-    icon: React.ElementType;
-    label: string;
+function ExternalLinkButton({ href, icon: Icon, label }: {
+    href: string; icon: React.ElementType; label: string;
 }) {
     return (
         <a
@@ -123,73 +94,72 @@ function ExternalLinkButton({
     );
 }
 
+// ─── Image list: merge uploaded (Sanity CDN) + external URLs ──────────────────
+
+function resolveImages(project: SanityProject): string[] {
+    return [
+        ...(project.imageUrls ?? []),
+        ...(project.externalImageUrls ?? []),
+    ];
+}
+
 // ─── FE Layout ────────────────────────────────────────────────────────────────
 
-function FEProjectLayout({ project }: { project: FEProjectDetail }) {
+function FEProjectLayout({ project }: { project: SanityProject }) {
+    const images = resolveImages(project);
     return (
         <div className="space-y-8">
-            <ProjectHeader
-                title={project.title}
-                tagline={project.tagline}
-                teamSize={project.teamSize}
-                year={project.year}
-            />
+            <ProjectHeader title={project.title} tagline={project.tagline} teamSize={project.teamSize} year={project.year} />
 
-            {/* Images */}
             <motion.div className="w-full" variants={scaleIn} initial="initial" animate="animate">
-                {project.images && project.images.length > 0 ? (
-                    <ProjectCarousel images={project.images} title={project.title} />
-                ) : project.bannerImage ? (
+                {images.length > 0 ? (
+                    <ProjectCarousel images={images} title={project.title} />
+                ) : project.bannerImageUrl ? (
                     <div className="rounded-xl overflow-hidden border border-slate-800 aspect-video w-full">
-                        <img src={project.bannerImage} alt={project.title} className="w-full h-full object-cover" />
+                        <img src={project.bannerImageUrl} alt={project.title} className="w-full h-full object-cover" />
                     </div>
                 ) : null}
             </motion.div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left */}
                 <div className="lg:col-span-2 space-y-6">
-                    <InfoCard>
-                        <CardTitle>About the Project</CardTitle>
-                        <div className="text-slate-300 leading-relaxed whitespace-pre-line text-sm">
-                            {project.overview}
-                        </div>
-                    </InfoCard>
-
-                    <InfoCard>
-                        <CardTitle>Key Features</CardTitle>
-                        <FeatureList items={project.features} />
-                    </InfoCard>
+                    {project.overview && (
+                        <InfoCard>
+                            <CardTitle>About the Project</CardTitle>
+                            <div className="text-slate-300 leading-relaxed whitespace-pre-line text-sm">{project.overview}</div>
+                        </InfoCard>
+                    )}
+                    {project.features && project.features.length > 0 && (
+                        <InfoCard>
+                            <CardTitle>Key Features</CardTitle>
+                            <FeatureList items={project.features} />
+                        </InfoCard>
+                    )}
                 </div>
 
-                {/* Right */}
                 <div className="space-y-6">
-                    <SideCard>
-                        <h3 className="text-lg font-semibold text-text mt-4 mb-1">Technologies</h3>
-                        <p className="text-xs text-slate-400 mb-3">Built with</p>
-                        <div className="flex flex-wrap gap-1.5">
-                            {project.technologies.map((tech, idx) => (
-                                <span
-                                    key={idx}
-                                    className="bg-slate-900/60 border border-slate-600 text-slate-300 px-2 py-1 text-xs rounded-full"
-                                >
-                                    {tech}
-                                </span>
-                            ))}
-                        </div>
-                    </SideCard>
-
-                    <SideCard>
-                        <h3 className="text-lg font-semibold text-text mt-4 mb-3">Links</h3>
-                        <div className="flex flex-col gap-3">
-                            {project.liveUrl && (
-                                <ExternalLinkButton href={project.liveUrl} icon={ExternalLink} label="View Live Demo" />
-                            )}
-                            {project.repoUrl && (
-                                <ExternalLinkButton href={project.repoUrl} icon={ExternalLink} label="View Source Code" />
-                            )}
-                        </div>
-                    </SideCard>
+                    {project.technologies && project.technologies.length > 0 && (
+                        <SideCard>
+                            <h3 className="text-lg font-semibold text-text mt-4 mb-1">Technologies</h3>
+                            <p className="text-xs text-slate-400 mb-3">Built with</p>
+                            <div className="flex flex-wrap gap-1.5">
+                                {project.technologies.map((tech, idx) => (
+                                    <span key={idx} className="bg-slate-900/60 border border-slate-600 text-slate-300 px-2 py-1 text-xs rounded-full">
+                                        {tech}
+                                    </span>
+                                ))}
+                            </div>
+                        </SideCard>
+                    )}
+                    {(project.liveUrl || project.repoUrl) && (
+                        <SideCard>
+                            <h3 className="text-lg font-semibold text-text mt-4 mb-3">Links</h3>
+                            <div className="flex flex-col gap-3">
+                                {project.liveUrl && <ExternalLinkButton href={project.liveUrl} icon={ExternalLink} label="View Live Demo" />}
+                                {project.repoUrl && <ExternalLinkButton href={project.repoUrl} icon={ExternalLink} label="View Source Code" />}
+                            </div>
+                        </SideCard>
+                    )}
                 </div>
             </div>
         </div>
@@ -198,77 +168,75 @@ function FEProjectLayout({ project }: { project: FEProjectDetail }) {
 
 // ─── PM Layout ────────────────────────────────────────────────────────────────
 
-function PMProjectLayout({ project }: { project: PMProjectDetail }) {
+function PMProjectLayout({ project }: { project: SanityProject }) {
+    const images = resolveImages(project);
     return (
         <div className="space-y-8">
-            <ProjectHeader
-                title={project.title}
-                tagline={project.tagline}
-                teamSize={project.teamSize}
-                year={project.year}
-            />
+            <ProjectHeader title={project.title} tagline={project.tagline} teamSize={project.teamSize} year={project.year} />
 
-            {/* Images */}
             <motion.div className="w-full" variants={scaleIn} initial="initial" animate="animate">
-                {project.images && project.images.length > 0 ? (
-                    <ProjectCarousel images={project.images} title={project.title} />
-                ) : project.bannerImage ? (
+                {images.length > 0 ? (
+                    <ProjectCarousel images={images} title={project.title} />
+                ) : project.bannerImageUrl ? (
                     <div className="rounded-xl overflow-hidden border border-slate-800 aspect-video w-full">
-                        <img src={project.bannerImage} alt={project.title} className="w-full h-full object-cover" />
+                        <img src={project.bannerImageUrl} alt={project.title} className="w-full h-full object-cover" />
                     </div>
                 ) : null}
             </motion.div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left column */}
                 <div className="lg:col-span-2 space-y-6">
                     {/* Context */}
-                    <InfoCard>
-                        <div className="flex items-start gap-3 mt-6 md:mt-0 mb-4">
-                            <div className="p-2 bg-primary/10 rounded-lg">
-                                <Target className="h-5 w-5 text-primary" />
+                    {project.context && (
+                        <InfoCard>
+                            <div className="flex items-start gap-3 mt-6 md:mt-0 mb-4">
+                                <div className="p-2 bg-primary/10 rounded-lg">
+                                    <Target className="h-5 w-5 text-primary" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-text">Competition Context</h3>
+                                    <p className="text-sm text-slate-400">{project.context}</p>
+                                </div>
                             </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-text">Competition Context</h3>
-                                <p className="text-sm text-slate-400">{project.context}</p>
-                            </div>
-                        </div>
-                        <p className="text-slate-300 text-sm pl-10">{project.category}</p>
-                    </InfoCard>
+                            {project.category && <p className="text-slate-300 text-sm pl-10">{project.category}</p>}
+                        </InfoCard>
+                    )}
 
-                    {/* Overview */}
-                    <InfoCard>
-                        <CardTitle>Project Overview</CardTitle>
-                        <div className="text-slate-300 leading-relaxed whitespace-pre-line text-sm">
-                            {project.overview}
-                        </div>
-                    </InfoCard>
+                    {project.overview && (
+                        <InfoCard>
+                            <CardTitle>Project Overview</CardTitle>
+                            <div className="text-slate-300 leading-relaxed whitespace-pre-line text-sm">{project.overview}</div>
+                        </InfoCard>
+                    )}
 
-                    {/* Problem & Approach */}
-                    <InfoCard>
-                        <CardTitle>Problem & Approach</CardTitle>
-                        <div className="mb-4">
-                            <h4 className="text-sm font-semibold text-primary mb-2">The Problem</h4>
-                            <p className="text-slate-300 text-sm leading-relaxed">{project.problem}</p>
-                        </div>
-                        <div>
-                            <h4 className="text-sm font-semibold text-primary mb-2">My Approach</h4>
-                            <div className="text-slate-300 text-sm leading-relaxed whitespace-pre-line">
-                                {project.approach}
-                            </div>
-                        </div>
-                    </InfoCard>
+                    {(project.problem || project.approach) && (
+                        <InfoCard>
+                            <CardTitle>Problem &amp; Approach</CardTitle>
+                            {project.problem && (
+                                <div className="mb-4">
+                                    <h4 className="text-sm font-semibold text-primary mb-2">The Problem</h4>
+                                    <p className="text-slate-300 text-sm leading-relaxed">{project.problem}</p>
+                                </div>
+                            )}
+                            {project.approach && (
+                                <div>
+                                    <h4 className="text-sm font-semibold text-primary mb-2">My Approach</h4>
+                                    <div className="text-slate-300 text-sm leading-relaxed whitespace-pre-line">{project.approach}</div>
+                                </div>
+                            )}
+                        </InfoCard>
+                    )}
 
-                    {/* Key Features */}
-                    <InfoCard>
-                        <CardTitle>Key Features</CardTitle>
-                        <FeatureList items={project.keyFeatures} />
-                    </InfoCard>
+                    {project.keyFeatures && project.keyFeatures.length > 0 && (
+                        <InfoCard>
+                            <CardTitle>Key Features</CardTitle>
+                            <FeatureList items={project.keyFeatures} />
+                        </InfoCard>
+                    )}
 
-                    {/* Challenges */}
                     {project.challenges && project.challenges.length > 0 && (
                         <InfoCard>
-                            <CardTitle>Challenges & Solutions</CardTitle>
+                            <CardTitle>Challenges &amp; Solutions</CardTitle>
                             <div className="space-y-4">
                                 {project.challenges.map((c, idx) => (
                                     <div key={idx} className="border-l-2 border-primary pl-4">
@@ -293,18 +261,18 @@ function PMProjectLayout({ project }: { project: PMProjectDetail }) {
                         </InfoCard>
                     )}
 
-                    {/* Impact */}
-                    <InfoCard>
-                        <div className="flex items-start gap-3 mt-6 md:mt-2 lg:mt-0 mb-4">
-                            <div className="p-2 bg-primary/10 rounded-lg">
-                                <TrendingUp className="h-5 w-5 text-primary" />
+                    {project.impact && project.impact.length > 0 && (
+                        <InfoCard>
+                            <div className="flex items-start gap-3 mt-6 md:mt-2 lg:mt-0 mb-4">
+                                <div className="p-2 bg-primary/10 rounded-lg">
+                                    <TrendingUp className="h-5 w-5 text-primary" />
+                                </div>
+                                <h3 className="text-xl font-bold text-text">Impact &amp; Results</h3>
                             </div>
-                            <h3 className="text-xl font-bold text-text">Impact & Results</h3>
-                        </div>
-                        <FeatureList items={project.impact} />
-                    </InfoCard>
+                            <FeatureList items={project.impact} />
+                        </InfoCard>
+                    )}
 
-                    {/* Learnings */}
                     {project.learnings && project.learnings.length > 0 && (
                         <InfoCard>
                             <div className="flex items-start gap-3 mt-6 md:mt-2 lg:mt-0 mb-4">
@@ -325,40 +293,38 @@ function PMProjectLayout({ project }: { project: PMProjectDetail }) {
                     )}
                 </div>
 
-                {/* Right sidebar */}
                 <div className="space-y-6">
-                    {/* My Role */}
-                    <SideCard>
-                        <h3 className="text-lg font-bold text-text mt-4 mb-2">My Role</h3>
-                        <p className="text-sm text-primary mb-3">{project.role}</p>
-                        <ul className="space-y-2">
-                            {project.myRole.map((item, idx) => (
-                                <li key={idx} className="flex items-start gap-2 text-xs text-slate-400">
-                                    <CheckCircle2 className="h-3 w-3 text-primary shrink-0 mt-0.5" />
-                                    <span>{item}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </SideCard>
+                    {project.myRole && project.myRole.length > 0 && (
+                        <SideCard>
+                            <h3 className="text-lg font-bold text-text mt-4 mb-2">My Role</h3>
+                            {project.role && <p className="text-sm text-primary mb-3">{project.role}</p>}
+                            <ul className="space-y-2">
+                                {project.myRole.map((item, idx) => (
+                                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-400">
+                                        <CheckCircle2 className="h-3 w-3 text-primary shrink-0 mt-0.5" />
+                                        <span>{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </SideCard>
+                    )}
 
-                    {/* Metrics */}
-                    {project.metrics && (
+                    {project.metrics && project.metrics.length > 0 && (
                         <SideCard>
                             <h3 className="text-lg font-semibold text-text mt-4 mb-2">Key Metrics</h3>
                             <div className="space-y-3">
-                                {Object.entries(project.metrics).map(([key, value], idx) => (
+                                {project.metrics.map((m, idx) => (
                                     <div key={idx} className="flex justify-between items-start gap-2">
                                         <span className="text-xs text-slate-400 uppercase tracking-wide">
-                                            {key.replace(/([A-Z])/g, " $1").trim()}
+                                            {m.key.replace(/([A-Z])/g, " $1").trim()}
                                         </span>
-                                        <span className="text-xs font-semibold text-text text-right">{value}</span>
+                                        <span className="text-xs font-semibold text-text text-right">{m.value}</span>
                                     </div>
                                 ))}
                             </div>
                         </SideCard>
                     )}
 
-                    {/* Prototype Link */}
                     {project.prototypeUrl && (
                         <SideCard>
                             <h3 className="text-lg font-semibold text-text mt-4 mb-3">Links</h3>
@@ -374,37 +340,26 @@ function PMProjectLayout({ project }: { project: PMProjectDetail }) {
 // ─── Modal Wrapper ────────────────────────────────────────────────────────────
 
 interface ProjectModalProps {
-    projectId: string | null;
+    project: SanityProject | null;
     onClose: () => void;
 }
 
-export function ProjectModal({ projectId, onClose }: ProjectModalProps) {
+export function ProjectModal({ project, onClose }: ProjectModalProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        if (projectId && scrollRef.current) {
-            scrollRef.current.scrollTop = 0;
-        }
-    }, [projectId]);
+        if (project && scrollRef.current) scrollRef.current.scrollTop = 0;
+    }, [project]);
 
     useEffect(() => {
-        if (projectId) {
-            document.body.style.overflow = "hidden";
-        } else {
-            document.body.style.overflow = "auto";
-        }
-        return () => {
-            document.body.style.overflow = "auto";
-        };
-    }, [projectId]);
-
-    const project = projectId ? projectDetails[projectId] : null;
+        document.body.style.overflow = project ? "hidden" : "auto";
+        return () => { document.body.style.overflow = "auto"; };
+    }, [project]);
 
     return (
         <AnimatePresence>
-            {projectId && project && (
+            {project && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-                    {/* Backdrop */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -412,8 +367,6 @@ export function ProjectModal({ projectId, onClose }: ProjectModalProps) {
                         onClick={onClose}
                         className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"
                     />
-
-                    {/* Modal Content */}
                     <motion.div
                         initial={{ opacity: 0, y: 50, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -422,7 +375,6 @@ export function ProjectModal({ projectId, onClose }: ProjectModalProps) {
                         className="relative w-full max-w-5xl bg-background border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10"
                         style={{ maxHeight: "85vh" }}
                     >
-                        {/* Close Button*/}
                         <div className="absolute top-4 right-4 z-20">
                             <button
                                 onClick={onClose}
@@ -432,12 +384,11 @@ export function ProjectModal({ projectId, onClose }: ProjectModalProps) {
                             </button>
                         </div>
 
-                        {/* Scrollable Container */}
                         <div ref={scrollRef} className="overflow-y-auto p-6 md:p-10 hide-scrollbar">
-                            {project.type === "fe" ? (
-                                <FEProjectLayout project={project as FEProjectDetail} />
+                            {project.projectType === "fe" ? (
+                                <FEProjectLayout project={project} />
                             ) : (
-                                <PMProjectLayout project={project as PMProjectDetail} />
+                                <PMProjectLayout project={project} />
                             )}
                         </div>
                     </motion.div>

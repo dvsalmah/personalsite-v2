@@ -318,9 +318,9 @@ Market Opportunity: With 70.6 million households in Indonesia and 60% of consume
     teamSize: "Personal Project",
     year: "2026",
     images: [
-      "/assets/personalsite-1.webp",
-      "/assets/personalsite-2.webp",
-      "/assets/personalsite-3.webp",
+      "https://cdn.jsdelivr.net/gh/dvsalmah/PersonalSite-v1@main/public/assets/preview-1.png",
+      "https://cdn.jsdelivr.net/gh/dvsalmah/PersonalSite-v1@main/public/assets/preview-2.png",
+      "https://cdn.jsdelivr.net/gh/dvsalmah/PersonalSite-v1@main/public/assets/preview-3.png",
     ],
     overview: `My personal portfolio website built to showcase projects and PM case studies with a focus on performance, accessibility, and delightful user experience.`,
     features: [
@@ -341,11 +341,9 @@ Market Opportunity: With 70.6 million households in Indonesia and 60% of consume
     teamSize: "Personal Project",
     year: "2026",
     images: [
-      "/assets/taskly-1.png",
-      "/assets/taskly-2.png",
-      "/assets/taskly-3.png",
-      "/assets/taskly-4.png",
-      "/assets/taskly-5.png",
+      "https://cdn.jsdelivr.net/gh/dvsalmah/Taskly-app@main/public/assets/preview-1.png",
+      "https://cdn.jsdelivr.net/gh/dvsalmah/Taskly-app@main/public/assets/preview-2.png",
+      "https://cdn.jsdelivr.net/gh/dvsalmah/Taskly-app@main/public/assets/preview-3.png",
     ],
     overview: `Taskly is a web-based task management platform designed to help individuals and teams stay organized and productive. With features like task tracking, project organization, and team collaboration, Taskly makes it easy to manage your work and stay on top of your goals.`,
     features: [
@@ -366,9 +364,9 @@ Market Opportunity: With 70.6 million households in Indonesia and 60% of consume
     teamSize: "Team Project",
     year: "2026",
     images: [
-      "/assets/indri-1.png",
-      "/assets/indri-2.png",
-      "/assets/indri-3.png",
+      "https://cdn.jsdelivr.net/gh/femnixx/indri-collection-website@main/public/preview-1.png",
+      "https://cdn.jsdelivr.net/gh/femnixx/indri-collection-website@main/public/preview-2.png",
+      "https://cdn.jsdelivr.net/gh/femnixx/indri-collection-website@main/public/preview-3.png",
     ],
     overview: `Built a website for Indri Collection as part of the Bakti Champions Movement initiative, helping the business transition into the digital space through improved product visibility, branding, and customer engagement.`,
     features: [
@@ -377,8 +375,8 @@ Market Opportunity: With 70.6 million households in Indonesia and 60% of consume
       "Team collaboration",
       "Performance optimized",
     ],
-    technologies: ["React.js", "Vite", "Tailwind CSS", "Shadcn UI"],
-    liveUrl: "https://indri-collection.vercel.app",
+    technologies: ["Next.js", "Tailwind CSS", "Shadcn UI"],
+    liveUrl: "https://indricollection.my.id",
     repoUrl: "https://github.com/femnixx/indri-collection-website",
   },
   "Metrica":{
@@ -388,8 +386,9 @@ Market Opportunity: With 70.6 million households in Indonesia and 60% of consume
     teamSize: "Personal Project",
     year: "2026",
     images: [
-      "/assets/metrica-1.png",
-      "/assets/metrica-2.png"
+      "https://cdn.jsdelivr.net/gh/dvsalmah/metrica@main/public/preview-1.png",
+      "https://cdn.jsdelivr.net/gh/dvsalmah/metrica@main/public/preview-2.png",
+      
     ],
     overview: `Metrica is a web-based Financial Visualizer designed to help individuals and teams track and analyze their finances metric.`,
     features: [
@@ -410,9 +409,9 @@ Market Opportunity: With 70.6 million households in Indonesia and 60% of consume
     teamSize: "Personal Project",
     year: "2026",
     images: [
-      "/assets/personalsite2-1.png",
-      "/assets/personalsite2-2.png",
-      "/assets/personalsite2-3.png",
+      "/assets/preview-1.png",
+      "/assets/preview-2.png",
+      "/assets/preview-3.png",
     ],
     overview: `My newest personal portfolio website to showcase my projects and case studies`,
     features: [
