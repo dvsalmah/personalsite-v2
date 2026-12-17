@@ -1,4 +1,5 @@
 import { sanityClient } from "./client";
+import type { Experience } from "@/types";
 import type { SanityProject, SanityProjectCard } from "@/types/sanity";
 
 const imageUrlProjection = (field: string) =>
@@ -81,4 +82,17 @@ export async function getAllProjectSlugs(): Promise<string[]> {
     `*[_type == "project"]{ "slug": slug.current }`
   );
   return results.map((r) => r.slug);
+}
+
+// ─── Fetch all experiences ────────────────────────────────────────────────────
+export async function getExperiences(): Promise<Experience[]> {
+  return sanityClient.fetch(
+    `*[_type == "experience"] | order(order asc, _createdAt asc) {
+      title,
+      year,
+      role,
+      description,
+      tech
+    }`
+  );
 }
