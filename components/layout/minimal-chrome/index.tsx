@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MoveRight } from "lucide-react";
@@ -19,6 +21,7 @@ import { MobileMenu } from "./mobile-menu";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function MinimalChrome() {
+  const router = useRouter();
   const [active, setActive] = useState<SectionId>("about");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const time = useJakartaTime();
@@ -44,6 +47,10 @@ export default function MinimalChrome() {
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
+    if (id === "about") {
+      router.push("/about");
+      return;
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -58,10 +65,13 @@ export default function MinimalChrome() {
           mobileMenuOpen ? "hidden lg:flex" : "flex"
         }`}
       >
-        <span className="text-white/90 flex items-center gap-2 group cursor-pointer">
+        <Link
+          href="/about"
+          className="text-white/90 flex items-center gap-2 group cursor-pointer"
+        >
           {TOP_LEFT.name}
           <MoveRight className="hidden lg:block h-5 w-5 text-white/50 group-hover:text-white group-hover:translate-x-1 group-hover:scale-110 transition-all duration-300" />
-        </span>
+        </Link>
 
         <span className="hidden lg:block text-white/50">{TOP_LEFT.role}</span>
 
