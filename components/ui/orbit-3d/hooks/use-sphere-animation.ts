@@ -82,7 +82,31 @@ export function useSphereAnimation(refs: AnimationRefs, itemCount: number) {
           updateElement(i, refs.itemRefs.current, projected[i], s, rank);
         }
 
-        updateGlow(refs.glowRef.current, refs.glowPosRef.current, center);
+        const hi = refs.hoverRef.current;
+
+        for (let i = 0; i < itemCount; i++) {
+          const target = calculateTarget(i, dragging, pivot, projected[i], pointer, center);
+          updateSpring(i, target, s);
+
+          const isHovered = i === hi && !dragging;
+          const p = projected[i];
+          updateElement(
+            i,
+            refs.itemRefs.current,
+            isHovered ? { ...p, opacity: 1, scale: Math.max(p.scale, 1) } : p,
+            s,
+            rank
+          );
+        }
+
+        if (hi >= 0 && !dragging) {
+          const hovEl = refs.itemRefs.current[hi];
+          if (hovEl) hovEl.style.zIndex = String(itemCount);
+        }        const glowTarget =
+          hi >= 0 && !dragging && s.x[hi] !== undefined
+            ? { x: s.x[hi], y: s.y[hi] }
+            : center;
+        updateGlow(refs.glowRef.current, refs.glowPosRef.current, glowTarget);
         updateTooltip(refs.tooltipRef.current, refs.hoverRef.current, s, dragging);
         updateCategory(rotated, refs.hoverRef.current, refs.prevCatRef, refs.callbackRef);
       }
@@ -140,15 +164,11 @@ function updateElement(
   el.style.zIndex = String(rank[index]);
 }
 
-function updateGlow(
-  glowEl: HTMLDivElement | null,
-  glowPos: Point,
-  center: Point
-) {
-  glowPos.x += (center.x - glowPos.x) * GLOW_LERP;
-  glowPos.y += (center.y - glowPos.y) * GLOW_LERP;
+function updateGlow(glowEl: HTMLDivElement | null, glowPos: Point, target: Point) {
+  glowPos.x += (target.x - glowPos.x) * GLOW_LERP;
+  glowPos.y += (target.y - glowPos.y) * GLOW_LERP;
   if (glowEl) {
-    glowEl.style.transform = `translate(${glowPos.x}px, ${glowPos.y}px)`;
+    glowEl.style.transform = `translate(calc(-50% + ${glowPos.x}px), calc(-50% + ${glowPos.y}px))`;
   }
 }
 

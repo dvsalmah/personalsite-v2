@@ -33,6 +33,7 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
   const basePosRef = useRef<Vec3[]>([]);
 
   const [hoveredName, setHoveredName] = useState("");
+  const [hoveredIndex, setHoveredIndex] = useState(-1);
   const radius = useSphereRadius(containerRef);
 
   useEffect(() => {
@@ -45,18 +46,18 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
   }, [radius]);
 
   useEffect(() => {
-  let frameId: number;
+    let frameId: number;
 
-  const autoRotate = () => {
-    if (document.documentElement.dataset.orbitFrozen !== "true") {
-      thetaRef.current += 0.0015;
-    }
+    const autoRotate = () => {
+      if (document.documentElement.dataset.orbitFrozen !== "true") {
+        thetaRef.current += 0.0015;
+      }
+      frameId = requestAnimationFrame(autoRotate);
+    };
+
     frameId = requestAnimationFrame(autoRotate);
-  };
-
-  frameId = requestAnimationFrame(autoRotate);
-  return () => cancelAnimationFrame(frameId);
-}, []);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   useSphereAnimation(
     {
@@ -124,8 +125,6 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
     d.index = -1;
   };
 
-  const activeColor = SKILL_CATEGORIES[activeCategory].color;
-
   return (
     <div
       ref={containerRef}
@@ -147,6 +146,8 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
         const catIdx = skill.categoryIndex ?? 0;
         const cat = SKILL_CATEGORIES[catIdx];
         const isActive = catIdx === activeCategory;
+        const isFocused = hoveredIndex === i;
+        const isDimmed = hoveredIndex >= 0 && !isFocused;
 
         return (
           <div
@@ -156,6 +157,7 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
             onPointerDown={e => handleIconPointerDown(e, i)}
             onMouseEnter={() => {
               hoverRef.current = i;
+              setHoveredIndex(i);
               setHoveredName(skill.name);
               if (catIdx !== activeCategory) {
                 callbackRef.current(catIdx);
@@ -163,14 +165,24 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
             }}
             onMouseLeave={() => {
               hoverRef.current = -1;
+              setHoveredIndex(-1);
             }}
             className="absolute left-1/2 top-1/2 cursor-grab will-change-[transform,opacity] active:cursor-grabbing"
           >
             <div>
               <Icon
-                className={`h-10 w-10 transition-colors duration-400 md:h-12 md:w-12 lg:h-17 lg:w-17 ${isActive ? "" : "text-white/65"
-                  }`}
-                style={isActive ? { color: cat.color } : undefined}
+                className={`h-10 w-10 transition-colors duration-400 md:h-12 md:w-12 lg:h-17 lg:w-17 ${
+                  isFocused
+                    ? "text-white"
+                    : isDimmed
+                      ? "text-white/25"
+                      : isActive
+                        ? ""
+                        : "text-white/65"
+                }`}
+                style={
+                  hoveredIndex < 0 && isActive ? { color: cat.color } : undefined
+                }
               />
             </div>
           </div>
@@ -180,7 +192,7 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
       <div
         ref={tooltipRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 z-[10000]px-2 py-1 text-sm font-mono text-white opacity-0"
+        className="pointer-events-none absolute left-1/2 top-1/2 z-[10000] px-2 py-1 text-sm font-mono text-white opacity-0"
       >
         {hoveredName}
       </div>

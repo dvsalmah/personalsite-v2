@@ -58,7 +58,7 @@ export default function SkillSection() {
           <SectionHeader title="Skills & Technologies" />
         </div>
 
-        <div className="-mt-32 md:-mt-16 lg:-mt-8 flex w-full items-center justify-center pb-12">
+        <div className="mt-20 flex w-full items-center justify-center pb-12">
           <div className="max-w-sm md:max-w-xl lg:max-w-6xl flex-1">
             <div 
               ref={orbitWrapperRef} 
