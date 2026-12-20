@@ -48,7 +48,7 @@ export function DesktopNav({ active, onNavigate }: DesktopNavProps) {
         ref={navRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="pointer-events-auto hidden lg:flex flex-col gap-1 absolute left-8 top-1/2 -translate-y-1/2 font-normal text-sm md:text-md"
+        className="pointer-events-auto hidden lg:flex flex-col gap-1 absolute left-8 top-1/2 -translate-y-1/2 font-normal text-sm md:text-lg"
       >
         <span
           ref={glassPillRef}

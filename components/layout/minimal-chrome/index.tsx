@@ -117,7 +117,7 @@ export default function MinimalChrome() {
       </div>
 
       {/* Bottom Right */}
-      <div className="absolute bottom-6 right-6 md:bottom-18 md:right-8 text-right text-md font-medium md:text-xl text-white/80 max-w-1/2 md:max-w-xl">
+      <div className="absolute bottom-6 right-6 md:bottom-18 lg:right-12 text-right text-md font-medium md:text-xl text-white/80 max-w-1/2 md:max-w-xl">
         {BOTTOM_RIGHT.bio}
       </div>
     </div>

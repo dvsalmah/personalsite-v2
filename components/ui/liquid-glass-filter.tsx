@@ -18,7 +18,7 @@ export function LiquidGlassFilter() {
   return (
     <svg className="hidden" aria-hidden="true">
       <defs>
-        <filter id="liquid-glass-lens" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="liquid-glass-lens" x="-20%" y="-20%" width="140%" height="250%">
           <feTurbulence
             type="fractalNoise"
             baseFrequency="0.015 0.08"
