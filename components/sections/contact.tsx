@@ -2,50 +2,12 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { SendHorizonal, Mail, Github, Linkedin, Instagram } from "lucide-react";
-import { FormField } from "@/components/ui/textarea";
-import { SectionHeader } from "@/components/ui/sectionHeader";
-import { Button } from "@/components/ui/button";
-import { socialLinks } from "@/lib/data/social.data";
-import {
-    contactForm,
-    contactSocialContainer,
-    contactSocialLink,
-    viewportOnce,
-} from "@/lib/animations";
+import { Send } from "lucide-react";
 import { sendEmailAction } from "@/app/actions/sendEmail";
+import { CONTACT_GREETING, TIMELINE_OPTIONS, TOPIC_OPTIONS } from "@/lib/data/contact.data";
+import { CycleOption, InlineInput } from "./contact/inline-fields";
 
-// Types 
-interface FormData {
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-}
-
-interface StatusState {
-    type: "success" | "error" | "";
-    message: string;
-}
-
-// Constants
-
-const EMAIL_REGEX = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-const INPUT_BASE =
-    "w-full px-3 py-2 bg-surface border border-slate-700 rounded-lg focus:border-primary focus:shadow-md focus:shadow-primary/20 focus:outline-none transition-colors text-text placeholder:text-text/50";
-
-const SOCIAL_ICON_MAP = { mail: Mail, github: Github, linkedin: Linkedin, instagram: Instagram };
-
-const EMPTY_FORM: FormData = { name: "", email: "", subject: "", message: "" };
-
-// Helpers
-
-function validateEmail(email: string): boolean {
-    return EMAIL_REGEX.test(email);
-}
-
-//  ContactSection 
+type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
 export default function ContactSection({
   sectionClassName,
@@ -54,188 +16,153 @@ export default function ContactSection({
   sectionClassName?: string;
   containerClassName?: string;
 }) {
-    const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
-    const [isLoading, setIsLoading] = useState(false);
-    const [status, setStatus] = useState<StatusState>({ type: "", message: "" });
-    const [emailError, setEmailError] = useState("");
+  const [name, setName] = useState("");
+  const [company, setCompany] = useState("");
+  const [email, setEmail] = useState("");
+  const [topicIdx, setTopicIdx] = useState(0);
+  const [timelineIdx, setTimelineIdx] = useState(0);
+  const [showErrors, setShowErrors] = useState(false);
+  const [status, setStatus] = useState<SubmitStatus>("idle");
+  const [feedback, setFeedback] = useState("");
 
-    function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const isFormComplete = name.trim().length > 0 && company.trim().length > 0 && isEmailValid;
 
-        if (name === "email") {
-            setEmailError(value && !validateEmail(value) ? "Invalid email format" : "");
-        }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isFormComplete) {
+      setShowErrors(true);
+      return;
     }
 
-    async function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-        if (!validateEmail(formData.email)) {
-            setEmailError("Invalid email format");
-            return;
-        }
+    setStatus("submitting");
+    setFeedback("");
 
-        setIsLoading(true);
-        setStatus({ type: "", message: "" });
+    const message = [
+      `Hi Dealova,`,
+      `I'm ${name.trim()} from ${company.trim()}.`,
+      `I'd like to talk about ${TOPIC_OPTIONS[topicIdx]}, ideally ${TIMELINE_OPTIONS[timelineIdx]}.`,
+      `You can reach me at ${email.trim()}.`,
+    ].join("\n");
 
-        try {
-            const result = await sendEmailAction(formData);
-            
-            if (result?.error) {
-                setStatus({ type: "error", message: result.error });
-            } else {
-                setStatus({ type: "success", message: "Message sent successfully! I'll get back to you soon." });
-                setFormData(EMPTY_FORM);
-                setEmailError("");
-            }
-        } catch (error) {
-            setStatus({ type: "error", message: "Failed to send message. Please try again or email me directly." });
-        } finally {
-            setIsLoading(false);
-            setTimeout(() => setStatus({ type: "", message: "" }), 5000);
-        }
+    const result = await sendEmailAction({
+      name: name.trim(),
+      email: email.trim(),
+      subject: `${TOPIC_OPTIONS[topicIdx]} — ${company.trim()}`,
+      message,
+    });
+
+    if (result.success) {
+      setStatus("success");
+      setFeedback("Message sent! I'll get back to you soon.");
+      setName("");
+      setCompany("");
+      setEmail("");
+      setShowErrors(false);
+    } else {
+      setStatus("error");
+      setFeedback(result.error || "Failed to send message. Please try again.");
     }
+  };
 
-    return (
-        <section id="contact" className={`bg-background text-text ${sectionClassName || "py-24 px-8 md:px-16 lg:px-24"}`}>
-            <div className={`w-full ${containerClassName || "max-w-5xl mx-auto px-4 md:px-0"}`}>
-                <SectionHeader
-                    title="Get in Touch"
-                    subtitle="Have an idea, a project, or something worth exploring? Let's talk!"
-                />
+  return (
+    <section
+      id="contact"
+      className={`relative flex min-h-screen items-center justify-center text-white ${sectionClassName || "py-24"}`}
+    >
+      <div className={`w-full ${containerClassName || "max-w-4xl mx-auto px-6"}`}>
+        <motion.form
+          onSubmit={handleSubmit}
+          noValidate
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto max-w-full lg:max-w-5xl text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-normal leading-[1.45] tracking-tight"
+        >
+          <p className="text-white">{CONTACT_GREETING}</p>
 
-                <div className="grid grid-cols-1 md:grid-cols-[1.8fr_1fr] lg:grid-cols-[2fr_1fr] gap-12 md:gap-8 lg:gap-10 mt-8 pt-8">
-                    {/* Form */}
-                    <motion.form
-                        className="space-y-4 md:space-y-2"
-                        onSubmit={handleSubmit}
-                        variants={contactForm}
-                        initial="initial"
-                        whileInView="whileInView"
-                        viewport={viewportOnce}
-                    >
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <FormField label="Name">
-                                <input
-                                    type="text"
-                                    name="name"
-                                    placeholder="Your Name"
-                                    value={formData.name}
-                                    onChange={handleChange}
-                                    className={INPUT_BASE}
-                                    required
-                                />
-                            </FormField>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span>I&apos;m</span>
+            <InlineInput
+              value={name}
+              onChange={setName}
+              placeholder="your name"
+              hasError={showErrors && !name.trim()}
+              ariaLabel="Your name"
+            />
+            <span>from</span>
+            <InlineInput
+              value={company}
+              onChange={setCompany}
+              placeholder="company"
+              hasError={showErrors && !company.trim()}
+              ariaLabel="Your company"
+            />
+            <span>.</span>
+          </p>
 
-                            <FormField
-                                label={
-                                    <div className="flex items-center gap-2">
-                                        <span>Email</span>
-                                        {emailError && (
-                                            <motion.span
-                                                className="text-red-400 text-xs drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"
-                                                initial={{ opacity: 0, x: -10 }}
-                                                animate={{ opacity: 1, x: 0 }}
-                                                transition={{ duration: 0.3 }}
-                                            >
-                                                {emailError}
-                                            </motion.span>
-                                        )}
-                                    </div>
-                                }
-                            >
-                                <input
-                                    type="email"
-                                    name="email"
-                                    placeholder="john@example.com"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    className={`${INPUT_BASE} ${emailError ? "border-red-500 focus:border-red-500" : ""}`}
-                                    required
-                                />
-                            </FormField>
-                        </div>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span>I&apos;d like to talk about</span>
+            <CycleOption
+              options={TOPIC_OPTIONS}
+              index={topicIdx}
+              onCycle={() => setTopicIdx((prev) => (prev + 1) % TOPIC_OPTIONS.length)}
+              ariaLabel="Select topic"
+            />
+            <span>,</span>
+          </p>
 
-                        <FormField label="Subject">
-                            <input
-                                type="text"
-                                name="subject"
-                                placeholder="What's your idea?"
-                                value={formData.subject}
-                                onChange={handleChange}
-                                className={INPUT_BASE}
-                                required
-                            />
-                        </FormField>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span>ideally</span>
+            <CycleOption
+              options={TIMELINE_OPTIONS}
+              index={timelineIdx}
+              onCycle={() => setTimelineIdx((prev) => (prev + 1) % TIMELINE_OPTIONS.length)}
+              ariaLabel="Select timeline"
+            />
+            <span>.</span>
+          </p>
 
-                        <FormField label="Message">
-                            <textarea
-                                name="message"
-                                placeholder="Share the details here.."
-                                value={formData.message}
-                                onChange={handleChange}
-                                className={`${INPUT_BASE} min-h-[150px] resize-none`}
-                                required
-                            />
-                        </FormField>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span>You can reach me at</span>
+            <InlineInput
+              type="email"
+              value={email}
+              onChange={setEmail}
+              placeholder="your email"
+              hasError={showErrors && !isEmailValid}
+              ariaLabel="Your email"
+            />
+            <span>.</span>
+          </p>
 
-                        <div className="pt-0 md:pt-2 flex items-center gap-4">
-                            <Button
-                                type="submit"
-                                disabled={isLoading}
-                                className="w-[150px] lg:w-[180px]"
-                            >
-                                {isLoading ? "Sending" : "Send Message"}
-                                <SendHorizonal
-                                    className={`w-4 h-4 lg:w-5 lg:h-5 transition-transform ${isLoading ? "animate-pulse" : ""}`}
-                                />
-                            </Button>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <button
+              type="submit"
+              disabled={status === "submitting"}
+              className={`group inline-flex items-center gap-3 rounded-sm px-6 py-2.5 text-xl md:text-5xl font-normal transition-all duration-300 cursor-pointer ${
+                isFormComplete
+                  ? "text-white hover:text-primary"
+                  : "text-white/40"
+              }`}
+            >
+              <Send className="h-5 w-5 md:h-8 md:w-8 lg:h-14 lg:w-14 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span>{status === "submitting" ? "Sending" : "Send"}</span>
+            </button>
 
-                            {status.message && (
-                                <motion.p
-                                    className={`text-sm ${status.type === "success"
-                                        ? "text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]"
-                                        : "text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"
-                                        }`}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.3 }}
-                                >
-                                    {status.message}
-                                </motion.p>
-                            )}
-                        </div>
-                    </motion.form>
-
-                    {/* Social links */}
-                    <motion.div
-                        className="space-y-4 text-muted"
-                        variants={contactSocialContainer}
-                        initial="initial"
-                        whileInView="whileInView"
-                        viewport={viewportOnce}
-                    >
-                        {socialLinks.map((link) => {
-                            const Icon = SOCIAL_ICON_MAP[link.icon];
-                            return (
-                                <motion.a
-                                    key={link.icon}
-                                    href={link.href}
-                                    target={link.external ? "_blank" : undefined}
-                                    rel={link.external ? "noopener noreferrer" : undefined}
-                                    className="flex items-center gap-2 hover:text-primary transition-colors"
-                                    variants={contactSocialLink}
-                                    whileHover={{ x: 5, transition: { duration: 0.2 } }}
-                                >
-                                    <Icon size={18} />
-                                    {link.label}
-                                </motion.a>
-                            );
-                        })}
-                    </motion.div>
-                </div>
-            </div>
-        </section>
-    );
+            {feedback && (
+              <span
+                className={`text-sm md:text-base font-mono ${
+                  status === "success" ? "text-emerald-400" : "text-red-400"
+                }`}
+              >
+                {feedback}
+              </span>
+            )}
+          </div>
+        </motion.form>
+      </div>
+    </section>
+  );
 }
