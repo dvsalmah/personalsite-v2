@@ -1,32 +1,36 @@
 import type { Metadata } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
-const inter = Inter({
+const geist = Geist({
   subsets: ["latin"],
   display: "swap",
 });
 
+
 export const metadata: Metadata = {
-  title: "Dealova Nabila",
+  title: "Dealova Nabila Salmah | Software Engineer",
   description:
-    "Portfolio of Dealova Nabila — Product Manager & CS student at Brawijaya University. Showcasing PM case studies, front-end projects, and product thinking.",
-  keywords: ["Product Manager", "Portfolio", "Dealova Nabila", "Brawijaya University"],
+    "Portfolio of Dealova Nabila Salmah, a software developer and Computer Science student at Brawijaya University. Exploring web development, thoughtful interfaces, and building useful digital experiences.",
+  keywords: [
+    "Software Engineer", "Frontend Developer", "Web Developer", "Portfolio", "Dealova Nabila Salmah", "Brawijaya University",
+  ],
   openGraph: {
-    title: "Dealova Nabila",
+    title: "Dealova Nabila Salmah | Software Engineer",
     description:
-      "Product Manager & CS student passionate about turning complex ideas into user-centered products.",
+      "Building web experiences, crafting thoughtful interfaces, and turning ideas into functional digital products.",
     type: "website",
     siteName: "Dealova Nabila",
   },
 };
 
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body
-        className={`min-h-screen bg-background text-text antialiased ${inter.className}`}
+        className={`min-h-screen bg-background text-text antialiased ${geist.className}`}
       >
         {children}
         <Analytics />

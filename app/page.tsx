@@ -1,8 +1,6 @@
-import SideNav from "@/components/layout/side-nav";
-import Footer from "@/components/layout/footer";
+import MinimalChrome from "@/components/layout/minimal-chrome";
 import HeroSection from "@/components/sections/hero";
 import SkillSection from "@/components/sections/skills";
-import ExperienceSection from "@/components/sections/experience";
 import ProjectSection from "@/components/sections/project";
 import ContactSection from "@/components/sections/contact";
 import StarField from "@/components/ui/star-field";
@@ -10,11 +8,11 @@ import StarField from "@/components/ui/star-field";
 const SECTION_SPACING = "py-20 md:py-28";
 const CONTAINER_WIDTH = "max-w-full mx-auto px-10 md:px-16 lg:px-80";
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
-    <div className="relative min-h-screen w-full bg-background">
+    <div className="relative min-h-screen w-full">
       <StarField />
-      <SideNav />
+      <MinimalChrome />
 
       <main className="relative z-10">
         <HeroSection
@@ -22,10 +20,6 @@ export default function HomePage() {
           containerClassName={CONTAINER_WIDTH}
         />
         <SkillSection />
-        <ExperienceSection
-          sectionClassName={SECTION_SPACING}
-          containerClassName={CONTAINER_WIDTH}
-        />
         <ProjectSection
           sectionClassName={SECTION_SPACING}
           containerClassName={CONTAINER_WIDTH}
@@ -36,7 +30,6 @@ export default function HomePage() {
         />
       </main>
 
-      <Footer />
     </div>
   );
 }
