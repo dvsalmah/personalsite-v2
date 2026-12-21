@@ -32,7 +32,6 @@ export const projectSchema = defineType({
   groups: [
     { name: "card", title: "Card (Grid)" },
     { name: "detail", title: "Detail Page" },
-    { name: "pm", title: "PM Specific" },
     { name: "fe", title: "FE Specific" },
   ],
   fields: [
@@ -50,14 +49,6 @@ export const projectSchema = defineType({
       type: "slug",
       group: "card",
       options: { source: "title" },
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "projectType",
-      title: "Project Type",
-      type: "string",
-      group: "card",
-      options: { list: ["pm", "fe"] },
       validation: (Rule) => Rule.required(),
     }),
 
@@ -153,80 +144,6 @@ export const projectSchema = defineType({
       type: "array",
       of: [{ type: "url" }],
       group: "detail",
-    }),
-
-    // ─── PM Specific ────────────────────────────────────────────────────────
-    defineField({
-      name: "category",
-      title: "Category",
-      type: "string",
-      group: "pm",
-    }),
-    defineField({
-      name: "role",
-      title: "Role",
-      type: "string",
-      group: "pm",
-    }),
-    defineField({
-      name: "problem",
-      title: "Problem Statement",
-      type: "text",
-      group: "pm",
-    }),
-    defineField({
-      name: "approach",
-      title: "Approach",
-      type: "text",
-      group: "pm",
-    }),
-    defineField({
-      name: "myRole",
-      title: "My Role (bullet points)",
-      type: "array",
-      of: [{ type: "string" }],
-      group: "pm",
-    }),
-    defineField({
-      name: "keyFeatures",
-      title: "Key Features",
-      type: "array",
-      of: [{ type: "string" }],
-      group: "pm",
-    }),
-    defineField({
-      name: "impact",
-      title: "Impact",
-      type: "array",
-      of: [{ type: "string" }],
-      group: "pm",
-    }),
-    defineField({
-      name: "challenges",
-      title: "Challenges",
-      type: "array",
-      of: [{ type: "challenge" }],
-      group: "pm",
-    }),
-    defineField({
-      name: "learnings",
-      title: "Learnings",
-      type: "array",
-      of: [{ type: "string" }],
-      group: "pm",
-    }),
-    defineField({
-      name: "metrics",
-      title: "Metrics",
-      type: "array",
-      of: [{ type: "metricItem" }],
-      group: "pm",
-    }),
-    defineField({
-      name: "prototypeUrl",
-      title: "Prototype URL",
-      type: "url",
-      group: "pm",
     }),
 
     // ─── FE Specific ────────────────────────────────────────────────────────
