@@ -242,7 +242,7 @@ export default function NotFound() {
           <span className="absolute bottom-2.5 right-2 h-1 w-1.5 rounded-full bg-primary/40" />
         </motion.div>
         {rescued === 0 && (
-          <span className="pointer-events-none mt-2 block whitespace-nowrap text-center text-[10px] tracking-wide text-muted">
+          <span className="pointer-events-none mt-2 block whitespace-nowrap text-center text-xs tracking-wide text-muted">
             catch me
           </span>
         )}

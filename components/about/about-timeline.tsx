@@ -18,7 +18,7 @@ export default function AboutTimeline({ experiences }: AboutTimelineProps) {
       <BackButton />
 
       <main className="relative z-10 mx-auto max-w-5xl px-4 lg:px-6">
-<section className="flex min-h-[82vh] items-center justify-start pl-[64px] sm:pl-[104px] lg:justify-center lg:pl-0">
+<section className="flex min-h-[82vh] items-center justify-start pl-16 sm:pl-26 lg:justify-center lg:pl-0">
           <motion.h1
             data-about-hero
             initial={{ opacity: 0, filter: "blur(8px)", y: 8 }}
