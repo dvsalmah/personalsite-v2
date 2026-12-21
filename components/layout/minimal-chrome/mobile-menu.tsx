@@ -94,7 +94,7 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8, transition: { duration: 0.2, delay: 0 } }}
                   transition={{ duration: 0.3, delay: 0.22 }}
-                  className="mb-4 font-mono text-[11px] md:text-xs tracking-[0.25em] uppercase text-white/40"
+                  className="mb-4 font-mono text-xs md:text-xs tracking-[0.25em] uppercase text-white/40"
                 >
                   Menu
                 </motion.p>
@@ -186,7 +186,7 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                     href={link.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="border border-white/15 px-3 py-1 font-mono text-xs md:text-sm uppercase tracking-wider text-white/80 hover:bg-white hover:text-surface transition-colors rounded-sm"
+                    className="border border-primary/20 px-3 py-1 font-mono text-xs md:text-sm uppercase tracking-wider text-white/80 hover:bg-white hover:text-surface transition-colors rounded-sm"
                   >
                     {link.label}
                   </a>
