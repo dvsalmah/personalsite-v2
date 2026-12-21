@@ -28,7 +28,6 @@ export default function SkillSection() {
     if (!section || !titleLeft || !titleRight || !hud || !wrapper) return;
 
     const ctx = gsap.context(() => {
-      // Cross-fade sphere in as particles finish forming icon silhouettes
       gsap.fromTo(
         wrapper,
         { scale: 1, opacity: 0 },
@@ -45,7 +44,6 @@ export default function SkillSection() {
         }
       );
 
-      // Editorial split typography: meluncur dari dua arah berlawanan saat scroll masuk
       gsap.fromTo(
         titleLeft,
         { xPercent: -12, opacity: 0 },
@@ -102,39 +100,51 @@ export default function SkillSection() {
     <section
       ref={sectionRef}
       id="skills"
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center gap-4 overflow-hidden px-5 py-8 md:gap-6 md:px-10 md:py-10 lg:px-16"
+      className="relative flex h-screen min-h-screen w-full flex-col justify-between overflow-hidden px-6 pt-20 pb-10 md:px-10 md:pt-24 lg:items-center lg:justify-center lg:gap-6 lg:px-16 lg:py-10"
     >
-      <div
-        ref={hudRef}
-        className="relative z-20 flex w-full items-center justify-center font-mono text-xs uppercase text-muted/70 will-change-[transform,opacity] md:text-sm"
-      >
-        <div className="flex items-center gap-2">
-          <span className="inline">Hold Icon to interact and drag the sphere!</span>
-        </div>
-      </div>
-
+      {/* Desktop view*/}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-between overflow-hidden select-none px-4 py-20 md:py-24 lg:flex-row lg:items-center lg:px-36 lg:py-0"
+        className="pointer-events-none absolute inset-0 z-0 hidden items-center justify-between overflow-hidden select-none lg:flex lg:px-36"
       >
         <div
           ref={titleLeftRef}
-          className="whitespace-nowrap text-center text-105 font-semibold leading-[0.9] tracking-[-0.05em] text-text/[0.08] will-change-[transform,opacity] md:text-[9.5vw] lg:whitespace-normal lg:text-left lg:text-[10.5vw] lg:leading-[0.82] lg:tracking-[-0.06em] lg:text-border/60"
+          className="text-left text-[10.5vw] font-semibold leading-[0.82] tracking-[-0.06em] text-primary/25 will-change-[transform,opacity]"
         >
-          <span className="lg:inline">BUILT</span>
+          BUILT
         </div>
-
         <div
           ref={titleRightRef}
-          className="whitespace-nowrap text-center text-[12.5vw] font-semibold leading-[0.9] tracking-[-0.05em] text-text/[0.08] will-change-[transform,opacity] md:text-[9.5vw] lg:whitespace-normal lg:text-right lg:text-[10.5vw] lg:leading-[0.82] lg:tracking-[-0.06em] lg:text-border/60"
+          className="text-right text-[10.5vw] font-semibold leading-[0.82] tracking-[-0.06em] text-primary/25 will-change-[transform,opacity]"
         >
-          <span className="lg:inline">WITH</span>
+          WITH
         </div>
       </div>
 
+      {/* Mobile & Tablet view*/}
+      <div
+        aria-hidden="true"
+        className="relative pt-12 z-10 flex w-full flex-col items-start select-none lg:hidden"
+      >
+        <span className="text-[14vw] font-semibold leading-[0.85] tracking-[-0.05em] text-primary/25 md:text-[12vw]">
+          BUILT
+        </span>
+        <span className="pl-10 text-[14vw] font-semibold leading-[0.85] tracking-[-0.05em] text-primary/25 sm:pl-14 md:pl-20 md:text-[12vw]">
+          WITH
+        </span>
+      </div>
 
-      <div className="relative z-10 flex w-full items-center justify-center">
-        <div className="max-w-[310px] flex-1 sm:max-w-sm md:max-w-lg lg:max-w-6xl">
+      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center gap-4 lg:flex-none lg:gap-6">
+        <div
+          ref={hudRef}
+          className="relative z-20 -mb-8 flex w-full items-center justify-center font-mono text-xs uppercase text-muted/70 will-change-[transform,opacity] sm:-mb-6 md:-mb-4 lg:mb-0 lg:text-sm"
+        >
+          <span className="text-center">
+            Hold Icon to interact and drag the sphere!
+          </span>
+        </div>
+
+        <div className="w-full max-w-75 sm:max-w-sm md:max-w-lg lg:max-w-6xl">
           <div ref={orbitWrapperRef} className="will-change-[transform,opacity]">
             <SphereOrbit
               activeCategory={activeCategory}
@@ -143,7 +153,9 @@ export default function SkillSection() {
           </div>
         </div>
       </div>
+      <div className="h-6 lg:hidden" aria-hidden="true" />
     </section>
   );
+
 
 }
