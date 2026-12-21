@@ -3,7 +3,7 @@ export const SECTIONS = [
     { id: "about", label: "About" },
     { id: "skills", label: "Skills" },
     { id: "projects", label: "Projects" },
-    { id: "contact", label: "Contact" },
+    { id: "contact", label: "Say Hi" },
 ] as const;
 
 export const TOP_LEFT = {
