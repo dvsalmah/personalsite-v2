@@ -1,4 +1,3 @@
-// ─── Project Card (grid section) ──────────────────────────────────────────────
 export interface Project {
   id: string;
   title: string;
@@ -12,7 +11,6 @@ export interface Project {
   priority?: boolean;
 }
 
-// ─── Challenge item inside ProjectDetail ──────────────────────────────────────
 export interface Challenge {
   title: string;
   problem: string;
@@ -20,34 +18,8 @@ export interface Challenge {
   result: string;
 }
 
-// ─── Metrics map ──────────────────────────────────────────────────────────────
 export type MetricsMap = Record<string, string>;
 
-// ─── PM Project Detail ────────────────────────────────────────────────────────
-export interface PMProjectDetail {
-  type: "pm";
-  title: string;
-  tagline: string;
-  category: string;
-  role: string;
-  context: string;
-  year: string;
-  teamSize: string;
-  bannerImage?: string;
-  images?: string[];
-  overview: string;
-  problem: string;
-  approach: string;
-  myRole: string[];
-  keyFeatures: string[];
-  impact: string[];
-  challenges?: Challenge[];
-  learnings?: string[];
-  metrics?: MetricsMap;
-  prototypeUrl?: string;
-}
-
-// ─── FE Project Detail ────────────────────────────────────────────────────────
 export interface FEProjectDetail {
   type: "fe";
   title: string;
@@ -63,9 +35,6 @@ export interface FEProjectDetail {
   repoUrl?: string;
 }
 
-export type ProjectDetail = PMProjectDetail | FEProjectDetail;
-
-// ─── Experience ────────────────────────────────────────────────────────────────
 export interface Experience {
   title?: string;
   year: string;
@@ -75,13 +44,11 @@ export interface Experience {
   priority?: boolean;
 }
 
-// ─── Skill Category ───────────────────────────────────────────────────────────
 export interface SkillCategory {
   title: string;
   badges: string[];
 }
 
-// ─── Social Link ──────────────────────────────────────────────────────────────
 export interface SocialLink {
   href: string;
   label: string;
@@ -89,9 +56,76 @@ export interface SocialLink {
   external?: boolean;
 }
 
-// ─── About Photo ──────────────────────────────────────────────────────────────
 export interface Photo {
   id: number;
   src: string;
   alt: string;
+}
+
+export interface SanityImageRef {
+  asset: { _ref: string };
+  hotspot?: object;
+}
+
+export interface SanityChallenge {
+  title: string;
+  problem: string;
+  solution: string;
+  result: string;
+}
+
+export interface SanityMetricItem {
+  key: string;
+  value: string;
+}
+
+export interface SanityProject {
+  _id: string;
+  _createdAt: string;
+  title: string;
+  slug: { current: string };
+  projectType: "pm" | "fe";
+  tagline?: string;
+  description?: string;
+  tags?: string[];
+  context?: string;
+  priority?: boolean;
+  logoUrl?: string;
+  githubUrl?: string;
+  liveDemoUrl?: string;
+  year?: string;
+  teamSize?: string;
+  overview?: string;
+  bannerImageUrl?: string;
+  imageUrls?: string[];
+  externalImageUrls?: string[];
+  features?: string[];
+  technologies?: string[];
+  liveUrl?: string;
+  repoUrl?: string;
+}
+
+export interface SanityProjectCard {
+  _id: string;
+  title: string;
+  slugStr: string;
+  projectType: "pm" | "fe";
+  tagline?: string;
+  description?: string;
+  overview?: string;
+  tags?: string[];
+  technologies?: string[];
+  category?: string;
+  role?: string;
+  year?: string;
+  context?: string;
+  priority?: boolean;
+  logoUrl?: string;
+  githubUrl?: string;
+  repoUrl?: string;
+  liveDemoUrl?: string;
+  liveUrl?: string;
+  bannerImageUrl?: string;
+  imageUrls?: string[];
+  externalImageUrls?: string[];
 }

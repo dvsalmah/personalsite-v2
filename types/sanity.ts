@@ -44,19 +44,6 @@ export interface SanityProject {
   imageUrls?: string[];     // resolved gallery images
   externalImageUrls?: string[];
 
-  // PM specific
-  category?: string;
-  role?: string;
-  problem?: string;
-  approach?: string;
-  myRole?: string[];
-  keyFeatures?: string[];
-  impact?: string[];
-  challenges?: SanityChallenge[];
-  learnings?: string[];
-  metrics?: SanityMetricItem[];
-  prototypeUrl?: string;
-
   // FE specific
   features?: string[];
   technologies?: string[];
@@ -72,12 +59,19 @@ export interface SanityProjectCard {
   projectType: "pm" | "fe";
   tagline?: string;
   description?: string;
+  overview?: string;
   tags?: string[];
+  technologies?: string[];
+  category?: string;
+  role?: string;
+  year?: string;
   context?: string;
   priority?: boolean;
   logoUrl?: string;
   githubUrl?: string;
+  repoUrl?: string;
   liveDemoUrl?: string;
+  liveUrl?: string;
   bannerImageUrl?: string;
   imageUrls?: string[];
   externalImageUrls?: string[];
