@@ -198,10 +198,12 @@ export default function StarField() {
           : null;
 
       for (const p of particlesRef.current) {
-        if (liveRects && p.targetNodeIdx >= 0) {
+                if (liveRects && p.targetNodeIdx >= 0) {
           const rect = liveRects[p.targetNodeIdx];
-          p.targetX = rect.left + p.targetNx * rect.width;
-          p.targetY = rect.top + p.targetNy * rect.height;
+          const dx = rect.left + p.targetNx * rect.width;
+          const dy = rect.top + p.targetNy * rect.height;
+          p.targetX += (dx - p.targetX) * 0.25;
+          p.targetY += (dy - p.targetY) * 0.25;
         }
 
         p.alpha += p.speed * p.alphaDir;
@@ -236,7 +238,6 @@ export default function StarField() {
           r = p.r;
           a = p.alpha;
         } else if (prog < 0.52) {
-          // Enter & revolve in 3D planetary orbits around Hero
           const enter = smoothstep(prog / 0.18);
           x = p.startX + (orbitX - p.startX) * enter;
           y = p.startY + (orbitY - p.startY) * enter;
@@ -244,17 +245,16 @@ export default function StarField() {
           r = p.r * (1 + (orbitScale - 1) * enter);
           a = p.alpha * (1 + (orbitAlpha - 1) * enter);
           isForeground = oz >= 0 && enter > 0.2;
-        } else if (prog < 0.86) {
-          // Staggered, smooth exit from orbits into SVG logo silhouettes
-          const delay = (p.orbitPhase / (Math.PI * 2)) * 0.08;
-          const t = smoothstep((prog - 0.4 - delay) / 0.6);
+        } else if (prog < 0.80) {
+          const delay = (p.orbitPhase / (Math.PI * 2)) * 0.06;
+          const raw = Math.min(1, Math.max(0, (prog - 0.52 - delay) / 0.22));
+          const t = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
 
           x = orbitX + (p.targetX - orbitX) * t;
           y = orbitY + (p.targetY - orbitY) * t;
 
-          // Smoothly blend 3D scale & alpha down to flat icon values
-          r = p.r * (orbitScale + (1 - orbitScale) * t);
-          a = p.alpha * (orbitAlpha + (1 - orbitAlpha) * t);
+          r = p.r * (orbitScale + (0.85 - orbitScale) * t);
+          a = p.alpha * orbitAlpha * (1 - t) + 0.95 * t;
 
           isForeground = oz >= 0 || t > 0.35;
         } else if (prog < 0.90) {
