@@ -7,6 +7,8 @@ import StarField from "@/components/ui/star-field";
 import { HorizontalSkillsProjects } from "@/components/layout/horizontal-skills";
 import { TransitionController } from "@/components/transition-controller";
 
+export const dynamic = "force-dynamic";
+
 const SECTION_SPACING = "py-20 md:py-28";
 const CONTAINER_WIDTH = "max-w-full mx-auto px-10 md:px-16 lg:px-80";
 
