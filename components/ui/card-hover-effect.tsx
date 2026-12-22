@@ -11,7 +11,7 @@ function HoverCard({ className, children }: { className?: string; children: Reac
   return (
     <div
       className={cn(
-        "rounded-2xl h-full w-full min-h-[200px] lg:min-h-[150px] p-4 overflow-hidden relative z-20",
+        "rounded-2xl h-full w-full min-h-50 lg:min-h-37.5 p-4 overflow-hidden relative z-20",
         "flex flex-col items-center justify-center text-center",
         "bg-[#1E293B] group-hover:bg-transparent",
         "border border-slate-700 group-hover:border-transparent",
@@ -62,7 +62,7 @@ export function HoverEffect({ items, className }: HoverEffectProps) {
           <AnimatePresence>
             {hoveredIndex === idx && (
               <motion.span
-                className="pointer-events-none absolute inset-0 h-full w-full bg-[#F1A7C6] rounded-3xl"
+                className="pointer-events-none absolute inset-0 h-full w-full bg-primary rounded-3xl"
                 layoutId="hoverBackground"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, transition: { duration: 0.01 } }}
@@ -82,7 +82,7 @@ export function HoverEffect({ items, className }: HoverEffectProps) {
               {item.badges.map((badge, i) => (
                 <span
                   key={i}
-                  className="bg-slate-900/80 text-slate-100 border border-slate-700 px-1.5 py-0.5 text-[10px] leading-tight rounded-full"
+                  className="bg-slate-900/80 text-slate-100 border border-slate-700 px-1.5 py-0.5 text-xs leading-tight rounded-full"
                 >
                   {badge}
                 </span>

@@ -1,30 +1,25 @@
 # PersonalSite-v2 ✨
 
 <div align="center">
-  <img src="public/assets/personalsite2-1.png" alt="PersonalSite-v2 Preview 1" width="400" />
-  <img src="public/assets/personalsite2-2.png" alt="PersonalSite-v2 Preview 2" width="400" />
+  <img src="public/assets/preview-1.png" alt="PersonalSite-v2 Preview 1" width="400" />
+  <img src="public/assets/preview-3.png" alt="PersonalSite-v2 Preview 2" width="400" />
 </div>
 
-A modern, animated personal portfolio website built with **Next.js 16**, **TypeScript**, and **Tailwind CSS v4**. Designed to showcase projects, experiences, and skills with a premium feel — featuring smooth Framer Motion animations, a dynamic light/dark theme, and a fully functional contact form powered by Resend.
+A modern, animated personal portfolio website built with **Next.js 16**, **TypeScript**, and **Tailwind CSS v4**. Features an intro loader animation, particle system, smooth section transitions, and dynamic content management via Sanity CMS.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)
 ![Framer Motion](https://img.shields.io/badge/Framer_Motion-12-purple?logo=framer)
-
+![Sanity CMS](https://img.shields.io/badge/Sanity_CMS-Latest-f03e2f?logo=sanity)
 
 ## Features
 
-- **Hero Section** — Full-screen landing with background photo overlay and gradient blending
-- **Skills & Technologies** — Tabbed categorization with orbiting icon animations
-- **Experience Timeline** — Interactive draggable timeline with smart popup placement and click-outside-to-dismiss behavior
-- **Featured Projects** — Card grid with hover effects and detailed modals (supports both PM case studies and FE projects)
-- **Contact Form** — Functional email form using Resend (server-side via Next.js Server Actions)
-- **Floating Sidebar Navigation** — Appears on scroll with a discovery hint for first-time visitors; hover-activated on desktop, always-visible on mobile
-- **Light / Dark Theme** — Seamless toggle with CSS custom properties and `next-themes`
-- **Responsive Design** — Fully optimized for mobile, tablet, and desktop screens
-- **Smooth Animations** — Page-wide Framer Motion transitions and micro-interactions
-- **Centralized Layout System** — Section spacing and container widths managed from a single source in `page.tsx`
+- **Orbital Intro Loader** — GSAP-powered preloader with orbital progress ring and frosted blinds reveal
+- **Particle & Scroll Motion** — Starfield canvas, horizontal skills-to-projects layout, and smooth GSAP/Framer Motion transitions
+- **Dynamic Projects** — Sanity CMS-powered showcase with preview frame, mobile tap-to-view cue, and portal detail modal
+- **Experience & Contact** — Interactive drag-to-scroll timeline and working contact form with Resend & pixel-morph particles
+- **Responsive Minimal Chrome** — Adaptive desktop/mobile navigation with dynamic dark/light theming
 
 ## Tech Stack
 
@@ -33,7 +28,8 @@ A modern, animated personal portfolio website built with **Next.js 16**, **TypeS
 | Framework      | Next.js 16 (App Router)                       |
 | Language       | TypeScript 5                                  |
 | Styling        | Tailwind CSS v4, CSS Custom Properties        |
-| Animations     | Framer Motion / Motion                        |
+| Animations     | GSAP, Framer Motion / Motion, ScrollTrigger  |
+| CMS            | Sanity CMS                                    |
 | UI Components  | Radix UI, Shadcn UI, Lucide Icons             |
 | Email          | Resend (via Server Actions)                   |
 | Theme          | next-themes                                   |
@@ -41,25 +37,20 @@ A modern, animated personal portfolio website built with **Next.js 16**, **TypeS
 
 ## Project Structure
 
-```
+```text
 personalsite-v2/
-├── app/
-│   ├── actions/          # Server Actions (e.g. sendEmail)
-│   ├── projects/         # Dynamic project routes
-│   ├── globals.css       # Global styles & CSS theme variables
-│   ├── layout.tsx        # Root layout with theme provider
-│   └── page.tsx          # Main page — assembles all sections
+├── app/                # App Router pages, server actions & Sanity Studio (/studio)
 ├── components/
-│   ├── layout/           # Footer, Sidebar, ThemeProvider
-│   ├── sections/         # Hero, Skills, Experience, Project, Contact
-│   └── ui/               # Reusable UI (Button, Tabs, Timeline, Modal, Carousel, etc.)
-├── lib/
-│   ├── data/             # Static data files (projects, skills, experiences, socials)
-│   ├── animations.ts     # Shared Framer Motion animation variants
-│   └── utils.ts          # Utility functions (cn, scrollToSection)
-├── types/                # TypeScript type definitions
-└── public/               # Static assets (images, icons, fonts)
+│   ├── layout/         # Intro loader, minimal chrome & horizontal wrapper
+│   ├── sections/       # Hero, skills, projects & contact sections
+│   └── ui/             # Reusable UI components & StarField canvas
+├── hooks/              # Custom React & GSAP hooks
+├── lib/                # Constants, data, particle bridge & animation utilities
+├── sanity/             # Sanity client, GROQ queries & schemas
+├── types/              # TypeScript type definitions
+└── public/             # Static assets
 ```
+
 
 ## Getting Started
 
@@ -67,6 +58,7 @@ personalsite-v2/
 
 - **Node.js** 18 or later
 - **npm** (or yarn / pnpm)
+- **Sanity Account** (for CMS features)
 
 ### Installation
 
@@ -88,10 +80,11 @@ personalsite-v2/
    Create a `.env.local` file in the root directory:
 
    ```env
+   NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
+   NEXT_PUBLIC_SANITY_DATASET=production
+   SANITY_API_TOKEN=your_sanity_api_token
    RESEND_API_KEY=your_resend_api_key
    ```
-
-   You can get a free API key from [resend.com](https://resend.com).
 
 4. **Run the development server**
 
@@ -100,6 +93,10 @@ personalsite-v2/
    ```
 
    Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Sanity Studio
+
+Access Sanity CMS at [http://localhost:3000/studio](http://localhost:3000/studio)
 
 ### Build for Production
 
@@ -110,8 +107,9 @@ npm start
 
 ## License
 
-This project is for personal use. Feel free to use it as inspiration for your own portfolio!
+[MIT License](LICENSE) — take inspiration, just keep the credit.
+
 
 ---
 
-Built with ❤️ by **Dealova Nabila**
+Built with ❤️ by **Dealova Nabila** 
