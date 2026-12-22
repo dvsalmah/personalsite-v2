@@ -31,6 +31,7 @@ export function getProjectContextLabel(project: SanityProjectCard): string {
 }
 
 export function getProjectPrimaryTag(project: SanityProjectCard): string {
-  return project.category || project.tags?.[0] || project.technologies?.[0] || "CASE STUDY";
+  return project.tags?.[0] || project.technologies?.[0] || "CASE STUDY";
 }
+
 
