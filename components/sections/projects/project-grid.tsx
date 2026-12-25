@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown } from "lucide-react";
 import type { SanityProjectCard } from "@/types/sanity";
 import { ProjectPreviewFrame } from "./project-preview-frame";
 import { ProjectIndex } from "./project-index";
-import { ProjectDetailModal } from "./project-detail-modal";
+
+const ProjectDetailModal = dynamic(
+  () => import("./project-detail-modal").then((m) => m.ProjectDetailModal),
+  { ssr: false }
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -208,7 +213,7 @@ export function ProjectGrid({ projects }: ProjectGridProps) {
                       className="relative w-[2px] flex-1 overflow-hidden rounded-full bg-white/10 cursor-pointer lg:h-[2px] lg:w-auto"
                     >
                       <span
-                        className={`block h-full w-full transition-all duration-300 ${
+                        className={`block h-full w-full transition-colors duration-300 ${
                           idx === safeIndex
                             ? "bg-primary shadow-[0_0_8px_var(--primary)]"
                             : idx < safeIndex
@@ -234,6 +239,7 @@ export function ProjectGrid({ projects }: ProjectGridProps) {
           <div data-project-chrome className="flex justify-center pt-1">
             <button
               type="button"
+              aria-label="Scroll to contact"
               onClick={() =>
                 document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
               }
@@ -243,14 +249,16 @@ export function ProjectGrid({ projects }: ProjectGridProps) {
           </div>
         </div>
 
-        <ProjectDetailModal
-          project={detailOpen ? activeProject : null}
-          activeIndex={safeIndex}
-          total={total}
-          nextProject={total > 1 ? nextProject : null}
-          onClose={() => setDetailOpen(false)}
-          onNext={() => setActiveIndex((prev) => (prev + 1) % total)}
-        />
+        {detailOpen && (
+          <ProjectDetailModal
+            project={activeProject}
+            activeIndex={safeIndex}
+            total={total}
+            nextProject={total > 1 ? nextProject : null}
+            onClose={() => setDetailOpen(false)}
+            onNext={() => setActiveIndex((prev) => (prev + 1) % total)}
+          />
+        )}
 
         <style>{`
           @keyframes scroll-pulse {
