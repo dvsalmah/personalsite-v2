@@ -77,3 +77,6 @@ export const skillCategories: SkillCategory[] = [
     ],
   },
 ];
+export const BOTTOM_RIGHT = {
+    bio: "Crafting responsive web applications, robust interfaces, and reliable digital tools with modern web stacks."
+} as const;

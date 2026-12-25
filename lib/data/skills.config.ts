@@ -13,9 +13,18 @@ import {
   SiLinux,
   SiFramer,
   SiDocker,
-  SiSupabase
+  SiSupabase,
+  SiGsap,
+  SiSanity,
+  SiInertia,
+  SiPhp,
+  SiFirebase,
+  SiHtml5,
+  SiDaisyui,
+  SiFedora,
+  SiGnubash
 } from "react-icons/si";
-import { FaJava } from "react-icons/fa";
+import { FaJava, FaCss3Alt } from "react-icons/fa";
 import { VscVscode } from "react-icons/vsc";
 import { GrMysql } from "react-icons/gr";
 import type { ElementType } from "react";
@@ -36,43 +45,53 @@ export interface SkillCategory {
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    color: "#f8fafc",
+    color: "var(--text)",
     skills: [
       { name: "React",        icon: SiReact      },
       { name: "Next.js",      icon: SiNextdotjs  },
       { name: "Shadcn UI",    icon: SiShadcnui   },
       { name: "Tailwind CSS", icon: SiTailwindcss },
       { name: "Framer",       icon: SiFramer     },
+      { name: "GSAP",         icon: SiGsap       },
+      { name: "Daisy UI",     icon: SiDaisyui    }
     ],
   },
   {
-    color: "#f8fafc",
+    color: "var(--text)",
     skills: [
       { name: "Laravel",  icon: SiLaravel   },
+      { name: "Inertia.js", icon: SiInertia},
       { name: "Node.js",  icon: SiNodedotjs },
+      { name: "Sanity",   icon: SiSanity},
+      { name: "Firebase", icon: SiFirebase}
     ],
   },
   {
-    color: "#f8fafc",
+    color: "var(--text)",
     skills: [
       { name: "Java",       icon: FaJava       },
       { name: "TypeScript", icon: SiTypescript },
       { name: "Python",     icon: SiPython     },
       { name: "JavaScript", icon: SiJavascript },
+      { name: "PHP",        icon: SiPhp        },
+      { name: "HTML5",      icon: SiHtml5      },
+      { name: "CSS3",       icon: FaCss3Alt    }
     ],
   },
   {
-    color: "#f8fafc",
+    color: "var(--text)",
     skills: [
       { name: "Git",        icon: SiGit       },
       { name: "VSCode",     icon: VscVscode   },
       { name: "Linux",      icon: SiLinux     },
       { name: "Vercel",     icon: SiVercel    },
-      { name: "Docker",     icon: SiDocker    }
+      { name: "Docker",     icon: SiDocker    },
+      { name: "Fedora",     icon: SiFedora    },
+      { name: "Bash",   icon: SiGnubash   }
     ],
   },
   {
-    color: "#f8fafc",
+    color: "var(--text)",
     skills: [
       { name: "Mysql",     icon: GrMysql    },
       { name: "Supabase",   icon: SiSupabase  }
