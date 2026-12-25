@@ -6,7 +6,6 @@ import { Dot } from "lucide-react";
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
@@ -24,10 +23,9 @@ export function CustomCursor() {
     let isPressed = false;
     let rafId = 0;
 
-    const updateVisual = (text: string) => {
+    const updateVisual = () => {
       const scale = isPressed ? 0.78 : isHovering ? 1.55 : 1;
       frame.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${isHovering ? 45 : 0}deg)`;
-      frame.style.borderColor = isHovering ? "var(--primary)" : "rgba(255,255,255,0.45)";
     };
 
     const onMove = (e: PointerEvent) => {
@@ -39,14 +37,26 @@ export function CustomCursor() {
         isVisible = true;
         cursor.style.opacity = "1";
       }
+
+      const target = e.target instanceof Element
+        ? e.target.closest("a, button, [role='button'], [data-cursor]")
+        : null;
+      const nextHover = Boolean(target);
+
+      if (nextHover !== isHovering) {
+        isHovering = nextHover;
+        updateVisual();
+      }
     };
 
     const onDown = () => {
       isPressed = true;
+      updateVisual();
     };
 
     const onUp = () => {
       isPressed = false;
+      updateVisual();
     };
 
     const onLeave = () => {
@@ -84,16 +94,13 @@ export function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[99998] opacity-0 transition-opacity duration-200 will-change-transform hidden lg:block"
     >
-      {/* Center Dot */}
       <Dot
         className="absolute h-15 w-15 text-primary transition-transform duration-150"
         style={{ transform: "translate(-50%, -50%)" }}
       />
-
-      {/* Corner Bracket Reticle */}
       <div
         ref={frameRef}
-        className="absolute h-7 w-7 transition-[transform,border-color] duration-200 ease-out"
+        className="absolute h-7 w-7 transition-transform duration-200 ease-out"
         style={{ transform: "translate(-50%, -50%)" }}
       >
         <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-white/60" />
