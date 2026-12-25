@@ -6,8 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const COUNT = 3000;
-const MOBILE_COUNT = 1000;
+const COUNT = 1000;
+const MOBILE_COUNT = 220;
 const TWINKLE = 0.009;
 const FOV = 700;
 const ICON_SAMPLE_SIZE = 64;
@@ -157,6 +157,7 @@ export default function StarField() {
   const skillNodesRef = useRef<HTMLElement[]>([]);
   const progressRef = useRef(0);
   const targetsReadyRef = useRef(false);
+  const resumeRafRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const backCanvas = backCanvasRef.current;
@@ -169,6 +170,10 @@ export default function StarField() {
 
     let W = 0;
     let H = 0;
+    let homeVisible = true;
+    let skillsVisible = false;
+    let frontDirty = false;
+    let lastDrawTime = 0;
 
     const resize = () => {
       W = window.innerWidth;
@@ -177,6 +182,7 @@ export default function StarField() {
       backCanvas.height = H;
       frontCanvas.width = W;
       frontCanvas.height = H;
+      frontDirty = false;
       particlesRef.current = buildParticles(W, H);
       targetsReadyRef.current = false;
     };
@@ -184,11 +190,79 @@ export default function StarField() {
     resize();
     window.addEventListener("resize", resize);
 
-    const draw = () => {
-      backCtx.clearRect(0, 0, W, H);
-      frontCtx.clearRect(0, 0, W, H);
+    const shouldRun = () =>
+      !document.hidden &&
+      (homeVisible || skillsVisible) &&
+      progressRef.current < 0.999;
+
+    const scheduleNext = () => {
+      if (rafRef.current === null && shouldRun()) {
+        rafRef.current = requestAnimationFrame(draw);
+      }
+    };
+
+    resumeRafRef.current = scheduleNext;
+
+    const draw = (now: number) => {
+      rafRef.current = null;
+      if (!shouldRun()) {
+        if (progressRef.current >= 0.999) {
+          backCtx.clearRect(0, 0, W, H);
+          if (frontDirty) {
+            frontCtx.clearRect(0, 0, W, H);
+            frontDirty = false;
+          }
+        }
+        return;
+      }
 
       const prog = progressRef.current;
+
+      // Throttle gentle idle twinkle on mobile to ~30fps when not scrolling
+      if (W <= 768 && prog <= 0.001 && now - lastDrawTime < 32) {
+        scheduleNext();
+        return;
+      }
+      lastDrawTime = now;
+
+      backCtx.clearRect(0, 0, W, H);
+      backCtx.fillStyle = "#ffffff";
+
+      if (frontDirty) {
+        frontCtx.clearRect(0, 0, W, H);
+        frontDirty = false;
+      }
+
+      const particles = particlesRef.current;
+
+      // Fast path when at top of page (no scroll orbital math needed)
+      if (prog <= 0.001) {
+        const BUCKETS = 8;
+        const buckets: Particle[][] = Array.from({ length: BUCKETS }, () => []);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.alpha += p.speed * p.alphaDir;
+          if (p.alpha >= 1) { p.alpha = 1; p.alphaDir = -1; }
+          if (p.alpha <= 0.2) { p.alpha = 0.2; p.alphaDir = 1; }
+          const b = Math.min(BUCKETS - 1, Math.max(0, Math.floor(((p.alpha - 0.2) / 0.8) * BUCKETS)));
+          buckets[b].push(p);
+        }
+        for (let b = 0; b < BUCKETS; b++) {
+          const list = buckets[b];
+          if (list.length === 0) continue;
+          backCtx.globalAlpha = 0.2 + ((b + 0.5) / BUCKETS) * 0.8;
+          for (let j = 0; j < list.length; j++) {
+            const p = list[j];
+            const d = p.r * 2;
+            backCtx.fillRect(p.startX - p.r, p.startY - p.r, d, d);
+          }
+        }
+        backCtx.globalAlpha = 1;
+        scheduleNext();
+        return;
+      }
+
+      frontCtx.fillStyle = "#ffffff";
       const centerX = W * 0.5;
       const centerY = H * 0.48;
 
@@ -197,8 +271,9 @@ export default function StarField() {
           ? skillNodesRef.current.map((el) => el.getBoundingClientRect())
           : null;
 
-      for (const p of particlesRef.current) {
-                if (liveRects && p.targetNodeIdx >= 0) {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (liveRects && p.targetNodeIdx >= 0) {
           const rect = liveRects[p.targetNodeIdx];
           const dx = rect.left + p.targetNx * rect.width;
           const dy = rect.top + p.targetNy * rect.height;
@@ -232,12 +307,7 @@ export default function StarField() {
         let a: number;
         let isForeground = false;
 
-        if (prog <= 0.001) {
-          x = p.startX;
-          y = p.startY;
-          r = p.r;
-          a = p.alpha;
-        } else if (prog < 0.52) {
+        if (prog < 0.52) {
           const enter = smoothstep(prog / 0.18);
           x = p.startX + (orbitX - p.startX) * enter;
           y = p.startY + (orbitY - p.startY) * enter;
@@ -274,20 +344,75 @@ export default function StarField() {
 
         if (a > 0.01 && r > 0.04) {
           const targetCtx = isForeground ? frontCtx : backCtx;
-          targetCtx.beginPath();
-          targetCtx.arc(x, y, r, 0, Math.PI * 2);
-          targetCtx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
-          targetCtx.fill();
+          if (isForeground) frontDirty = true;
+          targetCtx.globalAlpha = a;
+          if (r <= 1.25) {
+            const d = r * 2;
+            targetCtx.fillRect(x - r, y - r, d, d);
+          } else {
+            targetCtx.beginPath();
+            targetCtx.arc(x, y, r, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
         }
       }
 
-      rafRef.current = requestAnimationFrame(draw);
+      backCtx.globalAlpha = 1;
+      frontCtx.globalAlpha = 1;
+      scheduleNext();
     };
 
-    draw();
+    const homeEl = document.getElementById("home");
+    const skillsEl = document.getElementById("skills");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === homeEl) homeVisible = entry.isIntersecting;
+          if (entry.target === skillsEl) skillsVisible = entry.isIntersecting;
+        }
+        if (shouldRun()) {
+          scheduleNext();
+        } else if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+      },
+      { threshold: 0 }
+    );
+    if (homeEl) observer.observe(homeEl);
+    if (skillsEl) observer.observe(skillsEl);
+
+    const onVisibilityChange = () => {
+      if (shouldRun()) {
+        scheduleNext();
+      } else if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    // Render 1 static frame immediately, then start twinkle loop after hydration settles
+    backCtx.fillStyle = "#ffffff";
+    for (let i = 0; i < particlesRef.current.length; i++) {
+      const p = particlesRef.current[i];
+      backCtx.globalAlpha = p.alpha;
+      const d = p.r * 2;
+      backCtx.fillRect(p.startX - p.r, p.startY - p.r, d, d);
+    }
+    backCtx.globalAlpha = 1;
+
+    const startTimer = window.setTimeout(() => {
+      scheduleNext();
+    }, 200);
 
     return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      window.clearTimeout(startTimer);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      resumeRafRef.current = null;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
     };
   }, []);
@@ -326,14 +451,22 @@ export default function StarField() {
             });
           }
           progressRef.current = p;
+          if (p < 0.999) {
+            resumeRafRef.current?.();
+          } else {
+            const bc = backCanvasRef.current;
+            const fc = frontCanvasRef.current;
+            bc?.getContext("2d")?.clearRect(0, 0, bc.width, bc.height);
+            fc?.getContext("2d")?.clearRect(0, 0, fc.width, fc.height);
+          }
 
           setIconOpacity(p < 0.9 ? 0 : smoothstep((p - 0.9) / 0.1));
 
           const dust = dustRef.current;
           if (dust) {
             gsap.set(dust, {
-              left: `${80 - p * 30}%`,
-              top: `${80 - p * 30}%`,
+              x: `${-p * 30}vw`,
+              y: `${-p * 30}vh`,
               scale: 1 + p * 2,
               opacity: p < 0.88 ? 0.6 + p * 0.4 : 1 - (p - 0.88) / 0.12,
             });
@@ -345,6 +478,7 @@ export default function StarField() {
           targetsReadyRef.current = false;
           setIconOpacity(1);
           document.documentElement.dataset.orbitFrozen = "false";
+          resumeRafRef.current?.();
         },
       });
     });
@@ -369,7 +503,7 @@ export default function StarField() {
       <div
         ref={dustRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-[80%] left-[80%] -translate-x-1/2 -translate-y-1/2 z-[1] h-[60vh] w-[60vw] rounded-full bg-blue-500/10 blur-[140px]"
+        className="pointer-events-none fixed top-[80%] left-[80%] -translate-x-1/2 -translate-y-1/2 z-[1] h-[85vh] w-[85vw] rounded-full bg-[radial-gradient(ellipse_closest-side,rgba(59,130,246,0.14)_0%,rgba(59,130,246,0.05)_45%,transparent_100%)] will-change-transform"
       />
       <canvas
         ref={backCanvasRef}

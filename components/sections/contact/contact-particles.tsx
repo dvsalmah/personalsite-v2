@@ -60,7 +60,8 @@ export function ContactParticles() {
     const buildFromCard = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = w < 640;
+      dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -74,7 +75,7 @@ export function ContactParticles() {
       const cardW = rect && rect.width > 0 ? rect.width : Math.min(560, w * 0.45);
       const cardH = rect && rect.height > 0 ? rect.height : cardW * (10 / 16);
 
-      const cols = w < 640 ? 34 : 56;
+      const cols = isMobile ? 22 : 56;
       const rows = Math.round(cols * (cardH / cardW));
       let sampled: Uint8ClampedArray | null = null;
 
@@ -98,7 +99,7 @@ export function ContactParticles() {
       const list: PixelParticle[] = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          if (Math.random() < 0.15) continue;
+          if (Math.random() < (isMobile ? 0.35 : 0.15)) continue;
 
           const jitterX = (Math.random() - 0.5) * stepX * 2.2;
           const jitterY = (Math.random() - 0.5) * stepY * 2.2;
@@ -147,8 +148,17 @@ export function ContactParticles() {
       particlesRef.current = list;
     };
 
-    buildFromCard();
-    window.addEventListener("resize", buildFromCard);
+    let built = false;
+    const ensureBuilt = () => {
+      if (!built) {
+        built = true;
+        buildFromCard();
+      }
+    };
+    const onResize = () => {
+      if (built) buildFromCard();
+    };
+    window.addEventListener("resize", onResize);
 
     const onMouseMove = (e: MouseEvent) => {
       mouseRef.current = { x: e.clientX, y: e.clientY, active: true };
@@ -160,6 +170,24 @@ export function ContactParticles() {
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseleave", onMouseLeave);
 
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    let isVisible = false;
+
+    const shouldRun = () => isVisible && !document.hidden && progressRef.current > 0.004;
+
+    const startRaf = () => {
+      if (rafRef.current === null && shouldRun()) {
+        rafRef.current = requestAnimationFrame(draw);
+      }
+    };
+
+    const stopRaf = () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+
     const contactEl = document.getElementById("contact");
     const st = contactEl
       ? ScrollTrigger.create({
@@ -167,26 +195,35 @@ export function ContactParticles() {
           start: "top bottom",
           end: "top 10%",
           scrub: 0.2,
-          onEnter: buildFromCard,
+          onEnter: () => {
+            ensureBuilt();
+            startRaf();
+          },
           onUpdate: (self) => {
             progressRef.current = self.progress;
+            if (self.progress > 0.004) {
+              startRaf();
+            } else {
+              ctx.clearRect(0, 0, w, h);
+              stopRaf();
+            }
           },
         })
       : null;
 
-    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-
-
     const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      const raw = progressRef.current;
-
-      if (raw <= 0.004) {
-        rafRef.current = requestAnimationFrame(draw);
+      rafRef.current = null;
+      if (!shouldRun()) {
+        ctx.clearRect(0, 0, w, h);
         return;
       }
 
-      for (const p of particlesRef.current) {
+      ctx.clearRect(0, 0, w, h);
+      const raw = progressRef.current;
+
+      const particles = particlesRef.current;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         const local = Math.max(0, Math.min(1, (raw - p.delay) / (1 - p.delay)));
         const t = easeOutCubic(local);
 
@@ -225,15 +262,40 @@ export function ContactParticles() {
         ctx.fill();
       }
 
-      rafRef.current = requestAnimationFrame(draw);
+      startRaf();
     };
 
-    rafRef.current = requestAnimationFrame(draw);
+    const observer = contactEl
+      ? new IntersectionObserver(
+          ([entry]) => {
+            isVisible = entry.isIntersecting;
+            if (isVisible) {
+              ensureBuilt();
+              startRaf();
+            } else {
+              stopRaf();
+            }
+          },
+          { rootMargin: "300px", threshold: 0 }
+        )
+      : null;
+
+    if (contactEl && observer) {
+      observer.observe(contactEl);
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopRaf();
+      else startRaf();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      stopRaf();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       st?.kill();
-      window.removeEventListener("resize", buildFromCard);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseleave", onMouseLeave);
     };

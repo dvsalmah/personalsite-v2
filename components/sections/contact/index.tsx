@@ -108,7 +108,7 @@ export default function ContactSection({
                     : "text-white/40"
                   }`}
               >
-                <Send className="h-5 w-5 md:h-8 md:w-8 lg:h-14 lg:w-14 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <Send aria-hidden="true" className="h-5 w-5 md:h-8 md:w-8 lg:h-14 lg:w-14 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 <span>{state.status === "submitting" ? "Sending" : "Send"}</span>
               </button>
 

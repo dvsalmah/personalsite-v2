@@ -93,3 +93,12 @@
   0%, 100% { transform: translateX(-5px); }
   50% { transform: translateX(5px); }
 }
+
+@media (pointer: fine) and (min-width: 1px) {
+  body,
+  a,
+  button,
+  [role="button"] {
+    cursor: none !important;
+  }
+}

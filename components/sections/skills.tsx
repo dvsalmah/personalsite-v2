@@ -14,6 +14,7 @@ export default function SkillSection() {
   const titleRightRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
   const orbitWrapperRef = useRef<HTMLDivElement>(null);
+  const bioRef = useRef<HTMLDivElement>(null);
 
   const handleCategoryChange = useCallback((index: number) => {
     setActiveCategory((prev) => (prev !== index ? index : prev));
@@ -25,7 +26,8 @@ export default function SkillSection() {
     const titleRight = titleRightRef.current;
     const hud = hudRef.current;
     const wrapper = orbitWrapperRef.current;
-    if (!section || !titleLeft || !titleRight || !hud || !wrapper) return;
+    const bio = bioRef.current;
+    if (!section || !titleLeft || !titleRight || !hud || !wrapper || !bio) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -91,6 +93,36 @@ export default function SkillSection() {
           },
         }
       );
+
+      // Bio entrance & exit (matches previous MinimalChrome bottom-right behavior)
+      gsap.fromTo(
+        bio,
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 55%",
+            end: "top 25%",
+            scrub: 1,
+          },
+        }
+      );
+
+      gsap.to(bio, {
+        x: 64,
+        opacity: 0,
+        immediateRender: false,
+        ease: "power3.inOut",
+        scrollTrigger: {
+          trigger: section,
+          start: "bottom 85%",
+          end: "bottom 20%",
+          scrub: 0.8,
+        },
+      });
     }, section);
 
     return () => ctx.revert();
@@ -154,6 +186,14 @@ export default function SkillSection() {
         </div>
       </div>
       <div className="h-6 lg:hidden" aria-hidden="true" />
+
+      {/* Bottom Right Bio */}
+      <div
+        ref={bioRef}
+        className="pointer-events-none absolute bottom-0 right-6 z-20 max-w-3/4 md:max-w-1/2 text-right text-md font-medium text-white/80 will-change-[transform,opacity] md:bottom-10 md:max-w-xl md:text-xl lg:bottom-12 lg:right-12"
+      >
+        Crafting responsive web applications, robust interfaces, and reliable digital tools with modern web stacks.
+      </div>
     </section>
   );
 

@@ -94,10 +94,10 @@ export function ProjectPreviewFrame({
             data-project-card
             onClick={onOpenDetail}
             aria-label={`Open details for ${project.title}`}
-            initial={{ opacity: 0, clipPath: "inset(50% 0% 50% 0%)", skewY: -4, filter: "blur(10px) brightness(1.6)" }}
-            animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)", skewY: 0, filter: "blur(0px) brightness(1)" }}
-            exit={{ opacity: 0, clipPath: "inset(50% 0% 50% 0%)", skewY: 4, filter: "blur(10px) brightness(0.6)" }}
-            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -12 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="group relative block aspect-[16/9] w-full overflow-hidden bg-border/30 cursor-pointer focus:outline-none"
           >
             <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-10 h-3.5 w-3.5 border-t border-l border-white/60 transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -126,7 +126,7 @@ export function ProjectPreviewFrame({
 
             <div className="pointer-events-none absolute right-2.5 bottom-2.5 z-10 flex items-center gap-1.5 border border-white/20 bg-surface/75 px-2.5 py-1 font-mono text-xs md:text-xs tracking-[0.18em] uppercase text-text/90 backdrop-blur-md lg:hidden">
               <span>Tap to view</span>
-              <MoveUpRight className="h-1.5 w-1.5 md:w-3 md:h-3" />
+              <MoveUpRight aria-hidden="true" className="h-3 w-3" />
             </div>
           </motion.button>
         </AnimatePresence>

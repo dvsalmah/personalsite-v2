@@ -24,10 +24,10 @@ export function IntroTopBar({ titleRef }: IntroTopBarProps) {
 }
 
 interface IntroBottomBarProps {
-  progress: number;
+  syncRef: React.RefObject<HTMLSpanElement | null>;
 }
 
-export function IntroBottomBar({ progress }: IntroBottomBarProps) {
+export function IntroBottomBar({ syncRef }: IntroBottomBarProps) {
   return (
     <div className="relative flex items-end justify-between font-mono text-xs md:text-sm ld:text-md tracking-[0.2em] uppercase text-muted/80">
       <div className="flex flex-col gap-1">
@@ -40,8 +40,8 @@ export function IntroBottomBar({ progress }: IntroBottomBarProps) {
         <span className="text-text/80">
           {INTRO_LABELS.bottomRightPrimary}
         </span>
-        <span className="text-primary/80">
-          {progress === 100 ? "OK" : "SYNC"}
+        <span ref={syncRef} className="text-primary/80">
+          SYNC
         </span>
       </div>
     </div>

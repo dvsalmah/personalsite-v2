@@ -11,6 +11,7 @@ import {
 } from "../constants";
 
 interface AnimationRefs {
+  containerRef: React.RefObject<HTMLDivElement | null>;
   itemRefs: React.RefObject<(HTMLDivElement | null)[]>;
   glowRef: React.RefObject<HTMLDivElement | null>;
   tooltipRef: React.RefObject<HTMLDivElement | null>;
@@ -43,11 +44,20 @@ export function useSphereAnimation(refs: AnimationRefs, itemCount: number) {
     if (base.length === itemCount && radius > 0) {
       const rotated = rotateY(base, refs.thetaRef.current);
       const projected = rotated.map(([x, y, z]) => project(x, y, z, radius));
+      const order = rotated.map((_, i) => i).sort((a, b) => rotated[a][2] - rotated[b][2]);
+      const rank = new Array<number>(itemCount);
+      order.forEach((idx, r) => {
+        rank[idx] = r;
+      });
 
       s.x = projected.map(p => center.x + p.sx);
       s.y = projected.map(p => center.y + p.sy);
       s.vx = new Array(itemCount).fill(0);
       s.vy = new Array(itemCount).fill(0);
+
+      for (let i = 0; i < itemCount; i++) {
+        updateElement(i, refs.itemRefs.current, projected[i], s, rank);
+      }
     } else {
       s.x = new Array(itemCount).fill(0);
       s.y = new Array(itemCount).fill(0);
@@ -55,9 +65,13 @@ export function useSphereAnimation(refs: AnimationRefs, itemCount: number) {
       s.vy = new Array(itemCount).fill(0);
     }
 
-    let raf = 0;
+    let raf: number | null = null;
+    let isVisible = false;
 
     const frame = () => {
+      raf = null;
+      if (!isVisible || document.hidden) return;
+
       const radius = refs.radiusRef.current;
       const base = refs.basePosRef.current;
 
@@ -75,13 +89,6 @@ export function useSphereAnimation(refs: AnimationRefs, itemCount: number) {
         const pivot = dragging ? projected[drag.index] : null;
         const pointer = refs.pointerRef.current;
         const center = refs.centerRef.current;
-
-        for (let i = 0; i < itemCount; i++) {
-          const target = calculateTarget(i, dragging, pivot, projected[i], pointer, center);
-          updateSpring(i, target, s);
-          updateElement(i, refs.itemRefs.current, projected[i], s, rank);
-        }
-
         const hi = refs.hoverRef.current;
 
         for (let i = 0; i < itemCount; i++) {
@@ -102,7 +109,9 @@ export function useSphereAnimation(refs: AnimationRefs, itemCount: number) {
         if (hi >= 0 && !dragging) {
           const hovEl = refs.itemRefs.current[hi];
           if (hovEl) hovEl.style.zIndex = String(itemCount);
-        }        const glowTarget =
+        }
+
+        const glowTarget =
           hi >= 0 && !dragging && s.x[hi] !== undefined
             ? { x: s.x[hi], y: s.y[hi] }
             : center;
@@ -114,8 +123,49 @@ export function useSphereAnimation(refs: AnimationRefs, itemCount: number) {
       raf = requestAnimationFrame(frame);
     };
 
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    const start = () => {
+      if (raf === null && isVisible && !document.hidden) {
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const stop = () => {
+      if (raf !== null) {
+        cancelAnimationFrame(raf);
+        raf = null;
+      }
+    };
+
+    const el = refs.containerRef.current;
+    const observer = el
+      ? new IntersectionObserver(
+          ([entry]) => {
+            isVisible = entry.isIntersecting;
+            if (entry.isIntersecting) start();
+            else stop();
+          },
+          { rootMargin: "150px", threshold: 0 }
+        )
+      : null;
+
+    if (el && observer) {
+      observer.observe(el);
+    } else {
+      isVisible = true;
+      start();
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      stop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [refs, itemCount]);
 
   return springRef;
