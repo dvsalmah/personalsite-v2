@@ -35,13 +35,11 @@ export class SectionTransitionController {
         opacity: 0,
         y: 40,
         x: -30,
-        filter: "blur(8px)",
       },
       {
         opacity: 1,
         y: 0,
         x: 0,
-        filter: "blur(0px)",
         duration: 1.2,
         ease: "power2.out",
         stagger: {
@@ -84,7 +82,7 @@ export class SectionTransitionController {
         scrub: 0.6,
       },
       opacity: 0.5,
-      y: 10,
+      transform: "translateY(10px)",
       ease: "power1.inOut",
     });
   }

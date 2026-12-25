@@ -8,6 +8,9 @@ import {
   INTRO_RING_CIRCUMFERENCE,
   INTRO_STATUS_STEPS,
   INTRO_STORAGE_KEY,
+  INTRO_DURATION_MOBILE,
+  INTRO_DURATION_DESKTOP,
+  isMobileDevice,
   getIntroStatus,
 } from "@/lib/constants/intro-loader";
 import { IntroGauge } from "./intro-gauge";
@@ -15,24 +18,36 @@ import { IntroTopBar, IntroBottomBar } from "./intro-bars";
 
 export function IntroLoader({ onComplete }: IntroLoaderProps) {
   const [visible, setVisible] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState(INTRO_STATUS_STEPS[0].label);
+
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<SVGCircleElement>(null);
   const orbitDotRef = useRef<SVGGElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const statusRef = useRef<HTMLSpanElement>(null);
+  const syncRef = useRef<HTMLSpanElement>(null);
   const blindsRef = useRef<(HTMLDivElement | null)[]>([]);
 
-  useEffect(() => {
-    const hasVisited = sessionStorage.getItem(INTRO_STORAGE_KEY);
-    if (hasVisited) {
-      setVisible(false);
-      onComplete?.();
-      return;
-    }
+useEffect(() => {
+  console.log("INTRO MOUNT:", {
+    hasVisited: sessionStorage.getItem(INTRO_STORAGE_KEY),
+    width: window.innerWidth,
+  });
 
+  const hasVisited = sessionStorage.getItem(INTRO_STORAGE_KEY);
+  if (hasVisited) {
+    setVisible(false);
+    onCompleteRef.current?.();
+    return;
+  }
+
+    const isMobile = isMobileDevice();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -40,14 +55,43 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
     let lastShown = -1;
 
     const ctx = gsap.context(() => {
+      const duration = isMobile ? INTRO_DURATION_MOBILE : INTRO_DURATION_DESKTOP;
       const tl = gsap.timeline({
         onComplete: () => {
           sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
           document.body.style.overflow = prevOverflow;
           setVisible(false);
-          onComplete?.();
+          onCompleteRef.current?.();
         },
       });
+
+      const updateProgressDom = () => {
+        console.log("GSAP TICK:", counter.val, !!progressRef.current);
+        const p = counter.val / 100;
+        const rounded = Math.round(counter.val);
+
+        if (ringRef.current) {
+          ringRef.current.style.strokeDashoffset = String(
+            INTRO_RING_CIRCUMFERENCE * (1 - p)
+          );
+        }
+        if (orbitDotRef.current) {
+          orbitDotRef.current.style.transform = `rotate(${p * 360}deg)`;
+        }
+
+        if (rounded !== lastShown) {
+          lastShown = rounded;
+          if (progressRef.current) {
+            progressRef.current.textContent = String(rounded).padStart(2, "0");
+          }
+          if (statusRef.current) {
+            statusRef.current.textContent = getIntroStatus(rounded);
+          }
+          if (syncRef.current && rounded === 100) {
+            syncRef.current.textContent = "OK";
+          }
+        }
+      };
 
       tl.fromTo(
         titleRef.current,
@@ -59,27 +103,9 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
           counter,
           {
             val: 100,
-            duration: 2.2,
+            duration,
             ease: "power2.inOut",
-            onUpdate: () => {
-              const p = counter.val / 100;
-              const rounded = Math.round(counter.val);
-
-              if (ringRef.current) {
-                ringRef.current.style.strokeDashoffset = String(
-                  INTRO_RING_CIRCUMFERENCE * (1 - p)
-                );
-              }
-              if (orbitDotRef.current) {
-                orbitDotRef.current.style.transform = `rotate(${p * 360}deg)`;
-              }
-
-              if (rounded !== lastShown) {
-                lastShown = rounded;
-                setProgress(rounded);
-                setStatus(getIntroStatus(rounded));
-              }
-            },
+            onUpdate: updateProgressDom,
           },
           0
         )
@@ -109,7 +135,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
       document.body.style.overflow = prevOverflow;
       ctx.revert();
     };
-  }, [onComplete]);
+  }, []);
 
   if (!visible) return null;
 
@@ -119,7 +145,6 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
       aria-label="Loading"
       className="fixed inset-0 z-[99999] overflow-hidden select-none"
     >
-      {/* Blinds Backdrop */}
       <div className="pointer-events-none absolute inset-0 flex">
         {Array.from({ length: INTRO_BLINDS_COUNT }).map((_, i) => (
           <div
@@ -136,10 +161,22 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
         ref={contentRef}
         className="relative z-10 flex h-full w-full flex-col justify-between p-8 sm:p-12 lg:p-16"
       >
-        <span className="pointer-events-none absolute left-3 top-3 h-3 w-3 border-l border-t border-muted/40 sm:left-5 sm:top-5 lg:left-7 lg:top-7" />
-        <span className="pointer-events-none absolute right-3 top-3 h-3 w-3 border-r border-t border-muted/40 sm:right-5 sm:top-5 lg:right-7 lg:top-7" />
-        <span className="pointer-events-none absolute bottom-3 left-3 h-3 w-3 border-b border-l border-muted/40 sm:bottom-5 sm:left-5 lg:bottom-7 lg:left-7" />
-        <span className="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b border-r border-muted/40 sm:bottom-5 sm:right-5 lg:bottom-7 lg:right-7" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-3 h-3 w-3 border-l border-t border-muted/40 sm:left-5 sm:top-5 lg:left-7 lg:top-7"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-3 h-3 w-3 border-r border-t border-muted/40 sm:right-5 sm:top-5 lg:right-7 lg:top-7"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 left-3 h-3 w-3 border-b border-l border-muted/40 sm:bottom-5 sm:left-5 lg:bottom-7 lg:left-7"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b border-r border-muted/40 sm:bottom-5 sm:right-5 lg:bottom-7 lg:right-7"
+        />
 
         <div
           aria-hidden="true"
@@ -152,12 +189,13 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
 
         <IntroTopBar titleRef={titleRef} />
         <IntroGauge
-          progress={progress}
-          status={status}
+          progressRef={progressRef}
+          statusRef={statusRef}
           ringRef={ringRef}
           orbitDotRef={orbitDotRef}
+          initialStatus={INTRO_STATUS_STEPS[0].label}
         />
-        <IntroBottomBar progress={progress} />
+        <IntroBottomBar syncRef={syncRef} />
       </div>
     </div>
   );

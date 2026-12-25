@@ -5,6 +5,14 @@ export const INTRO_BLINDS_COUNT = 5;
 export const INTRO_RING_RADIUS = 132;
 export const INTRO_RING_CIRCUMFERENCE = 2 * Math.PI * INTRO_RING_RADIUS;
 
+export const isMobileDevice = () => {
+  if (typeof window === "undefined") return false;
+  return window.innerWidth <= 768;
+};
+
+export const INTRO_DURATION_MOBILE = 1.0;
+export const INTRO_DURATION_DESKTOP = 1.0;
+
 export const INTRO_STATUS_STEPS: IntroStatusStep[] = [
   { at: 0, label: "BOOTING INTERFACE" },
   { at: 24, label: "SAMPLING PARTICLE FIELD" },
