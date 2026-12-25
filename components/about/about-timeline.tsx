@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import type { Experience } from "@/types";
-import { TOP_LEFT } from "@/lib/data/minimal-chrome.data";
+import { BOTTOM_RIGHT, TOP_LEFT } from "@/lib/data/minimal-chrome.data";
 import { BackButton } from "./back-button";
 import { TimelineCanvas } from "./timeline-canvas";
 import { TimelineNode } from "./timeline-node";
@@ -41,7 +41,7 @@ export default function AboutTimeline({ experiences }: AboutTimelineProps) {
             Exploring the edge of engineering.
           </p>
           <div className="flex items-center gap-3 text-xs text-white/45">
-            {TOP_LEFT.links.map((link, idx) => (
+            {BOTTOM_RIGHT.links.map((link, idx) => (
               <span key={link.icon} className="flex items-center gap-3">
                 {idx > 0 && <span>·</span>}
                 <a
