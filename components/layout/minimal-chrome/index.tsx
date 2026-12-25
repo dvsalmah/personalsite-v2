@@ -5,13 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MoveRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   SECTIONS,
   TOP_LEFT,
   TOP_RIGHT,
   BOTTOM_RIGHT,
-  BOTTOM_LEFT,
   type SectionId,
 } from "@/lib/data/minimal-chrome.data";
 import { useJakartaTime } from "./timezone";
@@ -137,7 +136,6 @@ export default function MinimalChrome() {
     return () => mm.revert();
   }, []);
 
-  // 2. Mainkan maju saat keluar, reverse saat scrollback
   useEffect(() => {
     const tl = chromeTlRef.current;
     if (!tl) return;
@@ -158,8 +156,7 @@ export default function MinimalChrome() {
   const bottomRightClass = `${bottomBase} ${isChromeHidden ? hiddenState : shownState}`;
   return (
     <div
-      aria-label="Site navigation frame"
-      className="pointer-events-none fixed inset-0 z-50 p-6 md:p-8 text-xs leading-relaxed tracking-wide text-white/60"
+      className="pointer-events-none fixed inset-0 z-50 p-6 md:p-8 text-xs leading-relaxed tracking-wide text-text/60"
     >
       {/* Top Left*/}
       <div
@@ -168,36 +165,20 @@ export default function MinimalChrome() {
         }`}
       >
         <Link
-          href="/about"
-          className="text-white/90 flex items-center gap-2 group cursor-pointer hover:text-primary transition-colors duration-300"
+          href="/home"
+          className="text-text/90 flex items-center gap-2 group cursor-pointer"
         >
       {TOP_LEFT.name}
-      <MoveRight className="hidden lg:block h-5 w-5 text-white/50 animate-[arrow-sway_1s_ease-in-out_infinite] group-hover:text-primary group-hover:scale-110 transition-all duration-300" />        
       </Link>
-        <span className="hidden lg:block text-white/50">{TOP_LEFT.role}</span>
-        <div className="hidden lg:flex mt-0.5 items-center gap-2 text-white/40">
-          {TOP_LEFT.links.map((link, idx) => (
-            <span key={link.icon} className="flex items-center gap-2">
-              {idx > 0 && <span>·</span>}
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-white transition-colors"
-              >
-                {link.label}
-              </a>
-            </span>
-          ))}
-        </div>
+        <span className="hidden lg:block text-text/50">{TOP_LEFT.role}</span>
       </div>
 
       {/* Top Right*/}
       <div className="hidden lg:block absolute top-6 right-6 lg:top-12 lg:right-12 text-right font-medium text-md md:text-lg">
-        <div className="text-white/90 lg:mb-1">{TOP_RIGHT.location}</div>
-        <div className="text-white/40 flex items-center justify-end gap-3">
+        <div className="text-text/90 lg:mb-1">{TOP_RIGHT.location}</div>
+        <div className="text-text/40 flex items-center justify-end gap-3">
           <span>{time || "--:--:--"}</span>
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400/80 animate-pulse" />
+          <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400/80 animate-pulse" />
         </div>
       </div>
 
@@ -210,23 +191,6 @@ export default function MinimalChrome() {
       />
 
       <DesktopNav active={active} onNavigate={handleNavClick} />
-
-      {/* Bottom Left */}
-      <div
-        ref={bottomLeftRef}
-        data-chrome-bottom  
-        className={`absolute bottom-6 left-6 md:bottom-12 md:left-12 font-semibold text-sm md:text-xl text-white/80 ${bottomLeftClass}`}>
-        &copy; {BOTTOM_LEFT.currentYear}
-      </div>
-
-      {/* Bottom Right */}
-      <div
-        ref={bottomRightRef}
-        data-chrome-bottom
-        className={`absolute bottom-6 right-6 md:bottom-18 lg:right-12 text-right text-md font-medium md:text-xl text-white/80 max-w-1/2 md:max-w-xl ${bottomRightClass}`}>
-        {BOTTOM_RIGHT.bio}
-      </div>
-
     </div>
   );
 }

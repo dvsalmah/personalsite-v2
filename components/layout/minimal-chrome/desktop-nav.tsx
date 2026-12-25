@@ -46,6 +46,7 @@ export function DesktopNav({ active, onNavigate }: DesktopNavProps) {
       <LiquidGlassFilter />
       <nav
         ref={navRef}
+        aria-label="Primary navigation"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className="pointer-events-auto hidden lg:flex flex-col gap-1 absolute left-8 top-1/2 -translate-y-1/2 font-normal text-sm md:text-lg"
@@ -67,12 +68,13 @@ export function DesktopNav({ active, onNavigate }: DesktopNavProps) {
               className="group relative z-10 flex items-center gap-2 rounded-full px-3 py-1.5 transition-colors duration-300"
             >
               <Dot
-                className={`relative z-10 h-5 w-5 -mx-1.5 text-white transition-all duration-300 ${
-                  isActive ? "opacity-100 scale-100" : "opacity-0 scale-0 -ml-3"
+                aria-hidden="true"
+                className={`relative z-10 h-5 w-5 -mx-1.5 text-white transition-[opacity,transform] duration-300 ${
+                  isActive ? "opacity-100 scale-100" : "opacity-0 scale-0"
                 }`}
               />
               <span
-                className={`relative z-10 transition-all duration-300 ${
+                className={`relative z-10 transition-colors duration-300 ${
                   isActive
                     ? "text-white"
                     : `text-white/50 ${LIQUID_GLASS_TEXT_HOVER_CLASS}`

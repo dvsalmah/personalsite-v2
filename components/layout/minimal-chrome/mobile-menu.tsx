@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { ListSortDescending, X, ArrowUpRight } from "lucide-react";
-import { SECTIONS, TOP_LEFT, type SectionId } from "@/lib/data/minimal-chrome.data";
+import { BOTTOM_RIGHT, SECTIONS, type SectionId } from "@/lib/data/minimal-chrome.data";
 
 interface MobileMenuProps {
   active: SectionId;
@@ -37,7 +37,7 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                 transition={{ duration: 0.3, ease: EASE_TEXT }}
                 className="flex items-center justify-center"
               >
-                <X className="h-5 w-5 md:h-10 md:w-10" />
+                <X aria-hidden="true" className="h-5 w-5 md:h-10 md:w-10" />
               </motion.span>
             ) : (
               <motion.span
@@ -49,7 +49,7 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                 className="flex items-center justify-center"
               >
                 <span className="inline-flex -scale-x-100">
-                  <ListSortDescending className="h-5 w-5 md:h-10 md:w-10" />
+                  <ListSortDescending aria-hidden="true" className="h-5 w-5 md:h-10 md:w-10" />
                 </span>
               </motion.span>
             )}
@@ -82,8 +82,7 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                   }}
                   transition={{ duration: 0.55, delay: col * 0.045, ease: EASE_SHUTTER }}
                   style={{ transformOrigin: "top" }}
-                  className="h-full w-full bg-bg/96 backdrop-blur-2xl border-r border-white/[0.03] last:border-r-0"
-                />
+                  className="h-full w-full bg-bg/95 backdrop-blur-md border-r border-white/[0.03] last:border-r-0"                />
               ))}
             </div>
 
@@ -99,7 +98,7 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                   Menu
                 </motion.p>
 
-                <nav className="flex flex-col">
+                <nav aria-label="Mobile navigation" className="flex flex-col">
                   {SECTIONS.map((item, idx) => {
                     const isActive = active === item.id;
                     return (
@@ -146,7 +145,8 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                             </span>
 
                             <ArrowUpRight
-                              className={`h-5 w-5 md:h-8 md:w-8 shrink-0 transition-all duration-300 ${
+                              aria-hidden="true"
+                              className={`h-5 w-5 md:h-8 md:w-8 shrink-0 transition-[opacity,transform] duration-300 ${
                                 isActive
                                   ? "opacity-100 translate-x-0 translate-y-0"
                                   : "opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-60 group-hover:translate-x-0 group-hover:translate-y-0"
@@ -180,7 +180,7 @@ export function MobileMenu({ active, isOpen, onToggle, onClose, onNavigate }: Mo
                 transition={{ duration: 0.35, delay: 0.45, ease: EASE_TEXT }}
                 className="flex flex-wrap items-center gap-2"
               >
-                {TOP_LEFT.links.map((link) => (
+                {BOTTOM_RIGHT.links.map((link) => (
                   <a
                     key={link.icon}
                     href={link.href}
