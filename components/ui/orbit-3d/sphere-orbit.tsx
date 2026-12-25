@@ -31,6 +31,7 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
   const callbackRef = useRef(onCategoryChange);
   const radiusRef = useRef(0);
   const basePosRef = useRef<Vec3[]>([]);
+  const isVisibleRef = useRef(false);
 
   const [hoveredName, setHoveredName] = useState("");
   const [hoveredIndex, setHoveredIndex] = useState(-1);
@@ -46,21 +47,63 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
   }, [radius]);
 
   useEffect(() => {
-    let frameId: number;
+    const el = containerRef.current;
+    if (!el) return;
+
+    let frameId: number | null = null;
 
     const autoRotate = () => {
+      frameId = null;
+      if (!isVisibleRef.current || document.hidden) return;
       if (document.documentElement.dataset.orbitFrozen !== "true") {
         thetaRef.current += 0.0015;
       }
       frameId = requestAnimationFrame(autoRotate);
     };
 
-    frameId = requestAnimationFrame(autoRotate);
-    return () => cancelAnimationFrame(frameId);
+    const startRotate = () => {
+      if (frameId === null && isVisibleRef.current && !document.hidden) {
+        frameId = requestAnimationFrame(autoRotate);
+      }
+    };
+
+    const stopRotate = () => {
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+        frameId = null;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          startRotate();
+        } else {
+          stopRotate();
+        }
+      },
+      { rootMargin: "150px", threshold: 0 }
+    );
+
+    observer.observe(el);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopRotate();
+      else startRotate();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      stopRotate();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, []);
 
   useSphereAnimation(
     {
+      containerRef,
       itemRefs,
       glowRef,
       tooltipRef,
@@ -128,8 +171,8 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
   return (
     <div
       ref={containerRef}
-      role="img"
-      aria-label="3D skill sphere"
+      role="region"
+      aria-label="Interactive 3D skill sphere"
       onPointerMove={handleContainerPointerMove}
       onPointerUp={handleContainerPointerUp}
       onPointerCancel={handleContainerPointerUp}
@@ -167,7 +210,21 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
               hoverRef.current = -1;
               setHoveredIndex(-1);
             }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                hoverRef.current = i;
+                setHoveredIndex(i);
+                setHoveredName(skill.name);
+                if (catIdx !== activeCategory) {
+                  callbackRef.current(catIdx);
+                }
+              }
+            }}
             className="absolute left-1/2 top-1/2 cursor-grab will-change-[transform,opacity] active:cursor-grabbing"
+            role="button"
+            tabIndex={0}
+            aria-label={`${skill.name} skill`}
           >
             <div>
               <Icon
@@ -183,6 +240,7 @@ export default function SphereOrbit({ onCategoryChange, activeCategory }: Sphere
                 style={
                   hoveredIndex < 0 && isActive ? { color: cat.color } : undefined
                 }
+                aria-hidden="true"
               />
             </div>
           </div>
